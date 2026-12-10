@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#edf3ee">
+  <meta name="description" content="用五分钟给米杉金句卡片留下具体、可执行的审美反馈。">
+  <title>五分钟审美反馈 · 米杉金句卡片</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="site-header"><div class="brand"><span class="brand-mark">本</span><span><strong>扎根本性</strong><small>金句卡片审美反馈</small></span></div><a href="../" target="_blank" rel="noopener noreferrer">查看明亮植物版</a></header>
+  <main class="wrap">
+    <section class="intro"><p class="kicker">三人共看 · 每人约五分钟</p><h1>把“喜欢”说得<br><em>更具体一点。</em></h1><p>看三张不同长度的金句卡，为每张选最接近想要的画面、最需要调整的画面，并指出该改哪里。完成后复制反馈包交给小扎，小扎会汇总给 Codex。</p><div class="intro-badges"><span>三张代表卡</span><span>五套公开版本</span><span>一份可执行反馈</span></div></section>
+    <div class="workbench">
+      <div class="progress"><div><span id="stepLabel">准备开始</span><span id="stepCount">1 / 5</span></div><div class="progress-track"><span id="progressBar"></span></div></div>
+      <div id="stepContent" aria-live="polite"></div>
+      <p id="formError" class="form-error" role="alert" hidden></p>
+      <div class="step-actions"><button id="backButton" class="secondary" type="button" hidden>上一步</button><button id="nextButton" class="primary" type="button">开始反馈</button></div>
+    </div>
+    <section class="privacy-note"><strong>反馈怎样交给我们</strong><p>本页不会自动发送、保存或公开你的选择。最后一步会生成一份含卡片编号、版本、具体修改动作的反馈包；请复制发给小扎，由小扎转交给 Codex。三人的意见会并列保留，分歧也会标出来，不会只算平均分。</p></section>
+  </main>
+  <footer class="footer">米杉金句卡片 · 审美反馈工具 <span>仅引用已公开的五套画面</span></footer>
+</body>
+</html>
