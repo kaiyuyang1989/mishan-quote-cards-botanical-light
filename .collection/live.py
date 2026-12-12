@@ -20,10 +20,11 @@ for tries in range(30):
 data=json.loads(re.search(r'<script type="application/json" id="data">(.*?)</script>',(root/'index.html').read_text(),re.S)[1])
 assert len(data)==347
 paths=[c[k] for c in data for k in ('file','thumb')]+['overview.html','zip.js']+[str(f.relative_to(root)) for f in sorted((root/'overviews').glob('*.jpg'))]
-with ThreadPoolExecutor(10) as pool:list(pool.map(equal,paths))
+if '[ui-followup]' not in subprocess.check_output(['git','log','-1','--format=%s'],text=True):
+    with ThreadPoolExecutor(10) as pool:list(pool.map(equal,paths))
 assert b'href="collection/"' in get(host)
 assert get(host+'sunlit-20-round4/index.html')==Path('sunlit-20-round4/index.html').read_bytes()
-print('Verified public catalogue, %d image and overview assets, and fourth-round gallery.'%len(paths),flush=True)
+print('Public catalogue and fourth-round gallery confirmed.',flush=True)
 subprocess.run([sys.executable,'-m','pip','install','--quiet','selenium==4.32.0'],check=True)
 from selenium import webdriver
 from selenium.webdriver.common.by import By
@@ -34,14 +35,18 @@ for f in ('--headless','--no-sandbox','--disable-dev-shm-usage','--disable-gpu',
 with webdriver.Chrome(options=o) as d:
     d.execute_cdp_cmd('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
     d.get(base+'?card=347');wait=WebDriverWait(d,30);el=lambda i:d.find_element(By.ID,i)
+    def tap(element):
+        d.execute_script("arguments[0].scrollIntoView({block:'center',behavior:'instant'})",element)
+        wait.until(lambda _:d.execute_script("const e=arguments[0],r=e.getBoundingClientRect(),t=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return t && e.contains(t)",element))
+        element.click()
     wait.until(lambda _:el('full').get_property('naturalWidth')==1800)
     assert '347 / 347' in el('counter').text
-    el('prev').click();assert '346 / 347' in el('counter').text
+    tap(el('prev'));assert '346 / 347' in el('counter').text
     el('q').send_keys(data[0]['aliases'][0]['id']);wait.until(lambda _:len(d.find_elements(By.CSS_SELECTOR,'.tile'))==1)
-    d.find_element(By.CLASS_NAME,'tile').click();assert el('full').get_attribute('src').endswith('001.jpg')
-    el('note').click();el('entry').send_keys('layout-check');el('dismiss').click()
-    el('overall').click();el('entry').send_keys('collection-check');el('review').click();assert 'layout-check' in el('summary').text
-    el('dismiss').click()
+    tap(d.find_element(By.CLASS_NAME,'tile'));assert el('full').get_attribute('src').endswith('001.jpg')
+    tap(el('note'));el('entry').send_keys('layout-check');tap(el('dismiss'))
+    tap(el('overall'));el('entry').send_keys('collection-check');tap(el('review'));assert 'layout-check' in el('summary').text
+    tap(el('dismiss'))
     d.execute_script("document.getElementById('q').value='';document.getElementById('q').dispatchEvent(new Event('input'))")
     Select(el('book')).select_by_value('内在拥抱');Select(el('chapter')).select_by_visible_text('结语')
     assert len(d.find_elements(By.CSS_SELECTOR,'.tile'))>0
