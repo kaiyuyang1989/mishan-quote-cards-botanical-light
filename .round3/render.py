@@ -1,0 +1,230 @@
+from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache
+from pathlib import Path
+from PIL import Image,ImageDraw,ImageFont,ImageOps,ImageFilter,ImageStat,ImageChops,ImageEnhance
+import hashlib, io, json, math, os, re, shutil, subprocess, time, urllib.request, zipfile
+import zxingcpp
+
+src=Path('.round3')
+out=Path('sunlit-20-round3')
+cache=Path('/tmp/sunlit-round3'); cache.mkdir(exist_ok=True)
+for folder in ('cards','thumbs'): (out/folder).mkdir(parents=True,exist_ok=True)
+cards=json.loads((src/'edition.json').read_text())
+catalog={x['id']:x for x in json.loads(Path('发布总表.json').read_text())}
+first=json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>',Path('sunlit-20/index.html').read_text(),re.S)[1])
+first+=json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>',Path('sunlit-20-round2/index.html').read_text(),re.S)[1])
+assert len({x['id'] for x in cards})==len({x['quote'] for x in cards})==20
+assert not {x['quote'] for x in cards}&{x['quote'] for x in first}
+for c in cards:
+    assert c['quote']==catalog[c['id']]['quote'] and c['source']==catalog[c['id']]['signature']
+    assert ''.join(c['rows'])==c['quote'].replace('\n','').replace('\r','')
+    assert all(any(t in row for row in c['rows']) for t in c['accent'])
+
+def fetch(url):
+    for i in range(3):
+        try:
+            req=urllib.request.Request(url,headers={'User-Agent':'QuoteGallery/2.0'})
+            with urllib.request.urlopen(req,timeout=65) as r: return r.read()
+        except Exception:
+            if i==2: raise
+            time.sleep(2+i)
+
+def photograph(c):
+    p=cache/(c['photo']+'.jpg')
+    if not p.is_file():
+        p.write_bytes(fetch(c['imgurl']))
+    with Image.open(p) as im: short=min(im.size)
+    if short<1800:
+        p.write_bytes(fetch(c['imgurl'].split('?')[0]))
+    with Image.open(p) as im: assert min(im.size)>=1800,(c['photo'],im.size)
+    return p
+
+previous={}
+if (out/'index.html').is_file():
+    records=json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>',(out/'index.html').read_text(),re.S)[1])
+    previous={c['i']:c for c in records}
+layout_version='quiet-growth-v1'
+def reusable(c):
+    old=previous.get(c['i'],{})
+    return old.get('layoutVersion')==layout_version and all(old.get(k)==v for k,v in c.items()) and (out/c['file']).is_file() and (out/c['thumb']).is_file()
+with ThreadPoolExecutor(7) as pool: list(pool.map(photograph,[c for c in cards if not reusable(c)]))
+release=json.loads(fetch('https://api.github.com/repos/CyanoHao/Resource-Han-Rounded/releases/tags/v1.910'))
+asset=next(a for a in release['assets'] if 'CFF2-CN' in a['name'].upper())
+arc=cache/'rounded.7z';arc.write_bytes(fetch(asset['browser_download_url']))
+subprocess.run(['7z','x','-y',str(arc),'-o'+str(cache/'fonts')],stdout=subprocess.DEVNULL,check=True)
+fontpath=next(p for p in (cache/'fonts').rglob('*') if p.suffix.lower()=='.otf')
+@lru_cache(256)
+def font(size,bold=False):
+    f=ImageFont.truetype(str(fontpath),int(size))
+    axes=f.get_variation_axes()
+    values=[]
+    for ax in axes:
+        name=ax['name'].decode('utf8','replace').lower()
+        val=(590 if bold else 425) if 'weight' in name else ax['maximum'] if 'round' in name else ax['default']
+        values.append(min(ax['maximum'],max(ax['minimum'],val)))
+    f.set_variation_by_axes(values)
+    return f
+
+@lru_cache(80)
+def curl(size):
+    return ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf',size)
+
+raw=Image.open(src/'wechat.png').convert('RGB')
+reference=Image.open(Path('卡片')/'由心咨询_189.jpg').crop((782,841,990,1049)).convert('RGB')
+expected=zxingcpp.read_barcode(raw);assert expected is not None and expected.text==zxingcpp.read_barcode(reference).text
+res=Image.Resampling.LANCZOS
+styles=[('#203f45','#804a1b','#fff7e9','#ffda92'),('#4d353d','#922c31','#fff5e6','#ffd392'),('#193e58','#006559','#fffaee','#a7f4e9'),('#24443c','#7b4320','#fff8e9','#ffdc97'),('#164056','#78451f','#fff9ed','#a0f4ec'),('#473c37','#713a28','#fff8ea','#ffdf97'),('#27394f','#863f63','#fffaee','#ffd6e3')]
+def colorhex(col): return tuple(bytes.fromhex(col[1:]))
+def luminance(c):
+    return sum(w*((v/255/12.92) if v<=10 else ((v/255+.055)/1.055)**2.4) for w,v in zip((.2126,.7152,.0722),c))
+def contrast(a,b): return (max(a,b)+.05)/(min(a,b)+.05)
+def quantile(nums,q): return sorted(nums)[int(q*(len(nums)-1))]
+@lru_cache(12000)
+def width(s,n,bold):return font(n,bold).getlength(s)
+def lines(c,n):
+    compiled=[];seen=set()
+    for line in c['rows']:
+        cuts=[]
+        for word in c['accent']:
+            if word not in seen and word in line:
+                start=line.index(word);cuts.append((start,start+len(word)));seen.add(word)
+        runs=[];a=0
+        for l,r in sorted(cuts):
+            if l>a:runs.append((line[a:l],n,False))
+            runs.append((line[l:r],round(n*1.075),True));a=r
+        if a<len(line):runs.append((line[a:],n,False))
+        compiled.append((sum(width(*run) for run in runs),runs))
+    assert seen==set(c['accent'])
+    return compiled
+def scenery(c):
+    with Image.open(photograph(c)) as f:
+        photo=ImageOps.fit(ImageOps.exif_transpose(f).convert('RGB'),(1800,1800),method=res,centering=tuple(c['crop']))
+        return ImageEnhance.Color(photo).enhance(1.075)
+def field_samples(small,rect):
+    x,y,w,h=rect
+    return [luminance(small.getpixel((min(95,max(0,int((x+w*dx)*96/1800))),min(95,max(0,int((y+h*dy)*96/1800)))))) for dx in (.05,.18,.34,.5,.66,.82,.95) for dy in (.22,.60,.83)]
+def place(c,im,rows,n,step):
+    small=im.resize((96,96),res); ref=c['anchor']*1800
+    cols=c['colors'];opts=[]
+    first=round(c.get('first',.115)*1800)
+    last=round(c.get('last',.685)*1800)
+    for firstbase in range(first,last-(len(rows)-1)*step,26):
+        mid=firstbase+(len(rows)-1)*step/2-n*.38
+        lows=[];highs=[]
+        for j,(w,runs) in enumerate(rows):
+            x=900-w/2;baseline=firstbase+step*j
+            for txt,sz,bold in runs:
+                width1=width(txt,sz,bold)
+                (highs if bold else lows).extend(field_samples(small,(x,baseline-sz*.82,width1,sz*.84)));x+=width1
+        for k in (0,2):
+            ink,acc=map(colorhex,cols[k:k+2])
+            v=[contrast(luminance(ink),z) for z in lows]+[contrast(luminance(acc),z) for z in highs]
+            score=min(quantile(v,.15),7.2)+.22*min(quantile(v,.50),9)-abs(mid-ref)/172
+            opts.append((score,firstbase,ink,acc,k))
+    assert opts,(c['id'],n,step)
+    return max(opts),small
+def maskdraw(im,mask,col,bright,weight=1,detail=False):
+    im.paste(col,(0,0),mask)
+
+def expose(im,rect,light_text,strength):
+    # A continuous photographic exposure adjustment keeps detail and avoids outlining letterforms.
+    if strength<=0: return im
+    x,y,w,h=rect
+    m=Image.new('L',(360,360))
+    d=ImageDraw.Draw(m)
+    d.rounded_rectangle((max(-15,(x-95)/5),max(-15,(y-58)/5),min(375,(x+w+95)/5),min(375,(y+h+58)/5)),radius=24,fill=round(255*strength))
+    mask=m.filter(ImageFilter.GaussianBlur(21)).resize(im.size,Image.Resampling.BICUBIC)
+    tone=(12,32,34) if light_text else (255,251,229)
+    return Image.composite(Image.new('RGB',im.size,tone),im,mask)
+
+def balance(im,rect,colors,light_text,target,limit):
+    small=im.resize((96,96),res)
+    background=field_samples(small,rect)
+    tone=luminance((12,32,34) if light_text else (255,251,229))
+    for amount in (0,.10,.18,.26,.34,.42,.52,.60,.68):
+        vals=[contrast(luminance(color),v*(1-amount)+tone*amount) for v in background for color in colors]
+        if quantile(vals,.12)>=target or amount>=limit:break
+    return expose(im,rect,light_text,min(amount,limit))
+def labelcolor(small,rect):
+    samples=field_samples(small,rect)
+    choices=[((255,250,235),True),((35,54,55),False)]
+    return max(choices,key=lambda z:quantile([contrast(luminance(z[0]),p) for p in samples],.22))
+def mark(im,txt,size,x,base,ink,bright,italic=False):
+    f=font(size);pad=round(size*.8);bbox=f.getbbox(txt,anchor='ls');w=math.ceil(f.getlength(txt))+2*pad;h=bbox[3]-bbox[1]+2*pad
+    layer=Image.new('L',(w,h)); d=ImageDraw.Draw(layer);d.text((pad,pad-bbox[1]),txt,font=f,fill=255,anchor='ls')
+    if italic: layer=layer.transform(layer.size,Image.Transform.AFFINE,(1,.20,-.20*h/2,0,1,0),resample=Image.Resampling.BICUBIC)
+    layer=layer.crop(layer.getbbox());m=Image.new('L',im.size);m.paste(layer,(int(x-layer.width),base-layer.height));maskdraw(im,m,ink,bright,.94,True)
+def draw(c):
+    im=scenery(c);i=c['i']-1
+    for n in range(c.get('typeSize',86),53,-1):
+        rows=lines(c,n);step=round(n*1.76)
+        if max(w for w,_ in rows)<1440 and (len(rows)-1)*step+n<975: break
+    else: raise ValueError(c['id'])
+    (_,base,ink,acc,k),small=place(c,im,rows,n,step);bright=k==2
+    wmax=max(w for w,_ in rows)
+    bounds=(900-wmax/2,base-n,wmax,step*(len(rows)-1)+n*1.15)
+    im=balance(im,bounds,(ink,acc),bright,5.4,.52)
+    masks=[Image.new('L',im.size) for _ in range(2)];pens=[ImageDraw.Draw(m) for m in masks]
+    quotes=Image.new('L',im.size);qd=ImageDraw.Draw(quotes);qfont=curl(round(n*.94))
+    for j,(w,runs) in enumerate(rows):
+        x=900-w/2;baseline=base+step*j
+        if j==0:qd.text((x-8,baseline-n*.35),'“',font=qfont,fill=255,anchor='rs')
+        if j==len(rows)-1:qd.text((x+w+8,baseline+n*.03),'”',font=qfont,fill=255,anchor='ls')
+        for txt,fs,b in runs:
+            pens[int(b)].text((x,baseline),txt,font=font(fs,b),fill=255,anchor='ls');x+=width(txt,fs,b)
+        assert abs(x-(900+w/2))<.01
+    for m,color in zip(masks+[quotes],[ink,acc,acc]):maskdraw(im,m,color,bright)
+    mat=re.fullmatch(r'(米杉《.*?》)\s*(第[一二三四五六七八九十百]+章|前言|译后记|序言|结语)\s*(.*)',c['source']);assert mat
+    book,chapter,title=mat.groups();right=1670
+    entries=[(book+'  '+chapter,45,1318)]
+    if title: entries.append((title,38,1374))
+    total=max(width(t,sz,False) for t,sz,_ in entries)
+    rect=(right-total,1267,total,125)
+    color,light=labelcolor(small,rect)
+    im=balance(im,rect,(color,),light,5.4,.49)
+    for txt,fs,linebase in entries:
+        while width(txt,fs,False)>1470:fs-=1
+        mark(im,txt,fs,right,linebase,color,light,True)
+    phrase='扎根本性成为爱';fs=35;tracking=8
+    c['footer']='-'+phrase+'-'
+    f=font(fs);span=sum(f.getlength(ch) for ch in phrase)+(len(phrase)-1)*tracking
+    left=900-span/2;right_text=900+span/2;baseline=1744
+    rect=(left-93,baseline-38,span+186,52)
+    color,light=labelcolor(im.resize((96,96),res),rect);im=balance(im,rect,(color,),light,5.4,.52)
+    d=ImageDraw.Draw(im);x=left
+    for ch in phrase:
+        d.text((x,baseline),ch,font=f,fill=color,anchor='ls');x+=f.getlength(ch)+tracking
+    for sign,origin in ((-1,left),(1,right_text)):
+        a=origin+sign*22;b=origin+sign*91
+        d.polygon([(a,baseline-13.9),(a,baseline-10.9),(b,baseline-11.9)],fill=color)
+    for s in (158,164,172,180,188,196,208,216,224,232,240,252,260,272,284,296):
+        final=im.copy();final.paste(raw.resize((s,s),Image.Resampling.NEAREST),((1800-s)//2,1680-s))
+        final.save(out/c['file'],'JPEG',quality=94,subsampling=0,optimize=True)
+        with Image.open(out/c['file']) as pic:
+            scales=[1800,1080,720,480,390]
+            passed=[w for w in scales if (hit:=zxingcpp.read_barcode(pic.resize((w,w),res))) and hit.text==expected.text]
+            if len(passed)==len(scales):break
+    else: raise ValueError('QR '+c['id'])
+    final.resize((510,510),res).save(out/c['thumb'],quality=89,optimize=True)
+    c.update(baseline=base,mode='ivory' if bright else 'ink',qrWidth=s,verifiedQR=passed,center=900,bodySize=n,license='Pexels')
+    print(c['i'],c['id'],n,base,s,flush=True)
+for card in cards:
+    if reusable(card):
+        with Image.open(out/card['file']) as im:
+            assert im.size==(1800,1800)
+            assert all((hit:=zxingcpp.read_barcode(im.resize((w,w),res))) and hit.text==expected.text for w in (1800,1080,720,480,390))
+        card.update(previous[card['i']])
+    else: draw(card)
+    card['layoutVersion']=layout_version
+(out/'index.html').write_text((src/'gallery.html').read_text().replace('@@CARDS@@',json.dumps(cards,ensure_ascii=False).replace('</','<\\/')))
+sheet=Image.new('RGB',(1680,5*452+52),(249,247,239));d=ImageDraw.Draw(sheet)
+for c in cards:
+    j=c['i']-1;x=29+j%4*409;y=28+j//4*452
+    with Image.open(out/c['thumb']) as img:sheet.paste(img.resize((394,394),res),(x,y))
+    d.text((x,y+410),f"{c['i']:02}  ·  "+c['accent'][0],font=font(22),fill=(44,69,61))
+sheet.save(out/'overview.jpg',quality=93,optimize=True);sheet.thumbnail((840,1156));sheet.save(src/'proof.jpg',quality=79)
+with zipfile.ZipFile(out/'twenty-cards.zip','w',compression=zipfile.ZIP_STORED) as z:
+    for c in cards:z.write(out/c['file'],f"{c['i']:02}_{c['id']}.jpg")
+with zipfile.ZipFile(out/'twenty-cards.zip') as z:
+    assert len(z.namelist())==20 and z.testzip() is None
+    for c,name in zip(cards,z.namelist()): assert z.read(name)==(out/c['file']).read_bytes()
