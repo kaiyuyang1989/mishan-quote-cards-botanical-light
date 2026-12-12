@@ -1,27 +1,25 @@
 [
   {
     "i": 1,
-    "id": "内在拥抱_028",
+    "id": "内在拥抱_044",
     "book": "内在拥抱",
-    "quote": "你不可能去培养你的内在之光，你的智慧、意志力或爱。你只能够去扎根你的本性，敞开面对这些特质。你拥有它们。",
-    "source": "米杉《内在父母与内在小孩的拥抱》第二章 我是谁：自我",
-    "caption": "#内在拥抱\n当你怀疑自己缺少爱与智慧，真正需要练习的是什么？",
+    "quote": "本性议题最大的洞见就是疗愈与成长的力量其实就在我们的内在，是我们的一部分。",
+    "source": "米杉《内在父母与内在小孩的拥抱》第三章 成长与疗愈的过程",
+    "caption": "#内在拥抱\n当你四处寻找成长的力量时，最容易漏看的是哪里？",
     "rows": [
-      "你不可能去培养你的内在之光，",
-      "你的智慧、意志力或爱。",
-      "你只能够去扎根你的本性，",
-      "敞开面对这些特质。",
-      "你拥有它们。"
+      "本性议题最大的洞见就是",
+      "疗愈与成长的力量",
+      "其实就在我们的内在，",
+      "是我们的一部分。"
     ],
     "accent": [
-      "内在之光",
-      "扎根你的本性",
-      "你拥有它们"
+      "疗愈与成长",
+      "我们的内在"
     ],
-    "photographer": "Alex Andrews",
-    "sourceURL": "https://www.pexels.com/photo/green-tree-on-green-grass-field-4494159/",
-    "imgurl": "https://images.pexels.com/photos/4494159/pexels-photo-4494159.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
-    "photo": "4494159",
+    "photographer": "SK Strannik",
+    "sourceURL": "https://www.pexels.com/photo/solitary-oak-tree-in-lush-countryside-landscape-31020302/",
+    "imgurl": "https://images.pexels.com/photos/31020302/pexels-photo-31020302.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
+    "photo": "31020302",
     "file": "cards/01.jpg",
     "thumb": "thumbs/01.jpg"
   },

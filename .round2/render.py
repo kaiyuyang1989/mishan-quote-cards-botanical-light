@@ -35,7 +35,15 @@ def photograph(c):
     with Image.open(p) as im: assert min(im.size)>=1800,(c['photo'],im.size)
     return p
 
-with ThreadPoolExecutor(7) as pool: list(pool.map(photograph,cards))
+previous={}
+if (out/'index.html').is_file():
+    records=json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>',(out/'index.html').read_text(),re.S)[1])
+    previous={c['i']:c for c in records}
+layout_version='landscape-rounded-v2'
+def reusable(c):
+    old=previous.get(c['i'],{})
+    return old.get('layoutVersion',layout_version)==layout_version and all(old.get(k)==v for k,v in c.items()) and (out/c['file']).is_file() and (out/c['thumb']).is_file()
+with ThreadPoolExecutor(7) as pool: list(pool.map(photograph,[c for c in cards if not reusable(c)]))
 release=json.loads(fetch('https://api.github.com/repos/CyanoHao/Resource-Han-Rounded/releases/tags/v1.910'))
 asset=next(a for a in release['assets'] if 'CFF2-CN' in a['name'].upper())
 arc=cache/'rounded.7z';arc.write_bytes(fetch(asset['browser_download_url']))
@@ -169,7 +177,14 @@ def draw(c):
     final.resize((510,510),res).save(out/c['thumb'],quality=89,optimize=True)
     c.update(mode='ivory' if bright else 'ink',qrWidth=s,verifiedQR=[1800,1080,720],center=900,bodySize=n,license='Pexels')
     print(c['i'],c['id'],n,base,s,flush=True)
-for card in cards:draw(card)
+for card in cards:
+    if reusable(card):
+        with Image.open(out/card['file']) as im:
+            assert im.size==(1800,1800)
+            assert all((hit:=zxingcpp.read_barcode(im.resize((w,w),res))) and hit.text==expected.text for w in (1800,1080,720))
+        card.update(previous[card['i']])
+    else: draw(card)
+    card['layoutVersion']=layout_version
 (out/'index.html').write_text((src/'gallery.html').read_text().replace('@@CARDS@@',json.dumps(cards,ensure_ascii=False).replace('</','<\\/')))
 sheet=Image.new('RGB',(1680,5*452+52),(249,247,239));d=ImageDraw.Draw(sheet)
 for c in cards:
