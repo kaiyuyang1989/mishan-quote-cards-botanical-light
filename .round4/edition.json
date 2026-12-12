@@ -25,9 +25,9 @@
       0.04,
       0.5
     ],
-    "anchor": 0.645,
-    "first": 0.585,
-    "last": 0.752,
+    "anchor": 0.61,
+    "first": 0.54,
+    "last": 0.709,
     "typeSize": 81,
     "colors": [
       "#18362d",
@@ -35,7 +35,7 @@
       "#fff4dc",
       "#ffdd99"
     ],
-    "sourceDrop": 39
+    "sourceDrop": 55
   },
   {
     "i": 2,
@@ -115,7 +115,7 @@
       "#fff3db",
       "#ffffff"
     ],
-    "sourceDrop": 27
+    "sourceDrop": 62
   },
   {
     "i": 4,

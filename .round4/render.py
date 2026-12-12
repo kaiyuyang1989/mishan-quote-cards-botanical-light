@@ -44,7 +44,7 @@ previous={}
 if (out/'index.html').is_file():
     records=json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>',(out/'index.html').read_text(),re.S)[1])
     previous={c['i']:c for c in records}
-layout_version='living-light-v1'
+layout_version='living-light-v2'
 def reusable(c):
     old=previous.get(c['i'],{})
     return old.get('layoutVersion')==layout_version and all(old.get(k)==v for k,v in c.items()) and (out/c['file']).is_file() and (out/c['thumb']).is_file()
@@ -108,7 +108,7 @@ def place(c,im,rows,n,step):
     small=im.resize((96,96),res); ref=c['anchor']*1800
     cols=c['colors'];opts=[]
     first=round(c.get('first',.115)*1800)
-    last=round(c.get('last',.685)*1800)
+    last=min(round(c.get('last',.685)*1800),1343+c.get('sourceDrop',0)-118)
     for firstbase in range(first,last-(len(rows)-1)*step,26):
         mid=firstbase+(len(rows)-1)*step/2-n*.38
         lows=[];highs=[]
@@ -199,16 +199,16 @@ def draw(c):
     mat=re.fullmatch(r'(米杉《.*?》)\s*(第[一二三四五六七八九十百]+章|前言|译后记|序言|结语)\s*(.*)',c['source']);assert mat
     book,chapter,title=mat.groups();right=1670
     drop=c.get("sourceDrop",0)
-    entries=[(book+'  '+chapter,47,1318+drop)]
-    if title: entries.append((title,40,1374+drop))
+    entries=[(book+'  '+chapter,54,1343+drop)]
+    if title: entries.append((title,47,1411+drop))
     total=max(width(t,sz,False) for t,sz,_ in entries)
-    rect=(right-total,1267+drop,total,125)
+    rect=(right-total,1284+drop,total,145)
     color,light=labelcolor(im.resize((96,96),res),rect)
     im=balance(im,rect,(color,),light,4.8,.36)
     for txt,fs,linebase in entries:
         while width(txt,fs,False)>1470:fs-=1
         mark(im,txt,fs,right,linebase,color,light,True)
-    phrase='扎根本性成为爱';fs=37;tracking=7
+    phrase='扎根本性成为爱';fs=41;tracking=6
     c['footer']='-'+phrase+'-'
     f=font(fs);span=sum(f.getlength(ch) for ch in phrase)+(len(phrase)-1)*tracking
     left=900-span/2;right_text=900+span/2;baseline=1744
