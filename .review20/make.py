@@ -93,7 +93,9 @@ def expose(im,c,box,hi):
  m=m.resize(im.size,Image.Resampling.BICUBIC)
  return (Image.composite(apply(im),im,m) if alpha else im),[round(c1,2),round(c2,2)]
 def readableink(im,box,day,night):
- t=im.resize((165,165),Image.Resampling.BILINEAR);return max([day,night],key=lambda k:samples(t,[box],k))
+ t=im.resize((165,165),Image.Resampling.BILINEAR);x,y,r,b=box
+ cells=[(x+(r-x)*j/9,y,x+(r-x)*(j+1)/9,b) for j in range(9)]
+ return max([day,night],key=lambda k:samples(t,cells,k))
 def underlay(im,box,color):
  # Lift or shade only a difficult patch of foliage below fine source lettering.
  x,y,r,b=box;t=im.resize((165,165),Image.Resampling.BILINEAR)
@@ -101,8 +103,8 @@ def underlay(im,box,color):
  if samples(t,cells,color)>=5.8:return im
  bright=lum(color)<.35;paper=(255,248,231) if bright else (31,48,46)
  mask=Image.new('L',(300,300));ImageDraw.Draw(mask).rounded_rectangle((int(x/4)-10,int(y/4)-6,int(r/4)+10,int(b/4)+6),7,fill=255)
- mask=mask.filter(ImageFilter.GaussianBlur(4))
- for strength in (.20,.34,.48,.63,.76,.87):
+ mask=mask.filter(ImageFilter.GaussianBlur(10))
+ for strength in (.12,.20,.28,.36):
   m=mask.point(lambda v:round(v*strength));test=Image.composite(Image.new('RGB',t.size,paper),t,m.resize(t.size))
   if samples(test,cells,color)>=5.8:break
  return Image.composite(Image.new('RGB',im.size,paper),im,m.resize(im.size,Image.Resampling.BICUBIC))
@@ -127,7 +129,8 @@ def draw(c):
  im=underlay(im,(stleft,base-42,right+4,base+47),si);d=ImageDraw.Draw(im)
  # The book and chapter remain right-aligned; foreground values follow the original photo.
  edge=(246,246,225) if lum(si)<.35 else (39,54,48)
- def text_at(coord,t,s,**kwargs):d.text(coord,t,font=ft(s),fill=si,**kwargs)
+ outline=tuple(round(.42*a+.58*b) for a,b in zip(si,edge))
+ def text_at(coord,t,s,**kwargs):d.text(coord,t,font=ft(s),fill=si,stroke_width=1,stroke_fill=outline,**kwargs)
  d.line((px(start-45),px(base-10),px(start-13),px(base-10)),fill=si,width=2)
  text_at((px(start),px(base)),auth,32,anchor='ls');text_at((px(start+aw+12),px(base)),book,38,anchor='ls')
  if num:text_at((px(right),px(base)),num,30,anchor='rs')
