@@ -240,7 +240,7 @@
     "sourceURL": "https://www.pexels.com/photo/little-egret-on-water-12200831/",
     "imgurl": "https://images.pexels.com/photos/12200831/pexels-photo-12200831.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
     "crop": [
-      0,
+      0.53,
       0.5
     ],
     "anchor": 0.11,
@@ -427,16 +427,17 @@
     "imgurl": "https://images.pexels.com/photos/16999857/pexels-photo-16999857.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
     "crop": [
       0.5,
-      0.44
+      0.65
     ],
-    "anchor": 0.34,
+    "anchor": 0.505,
     "typeSize": 73,
     "colors": [
       "#293c31",
       "#605020",
       "#fff8e7",
       "#e2edab"
-    ]
+    ],
+    "first": 0.325
   },
   {
     "i": 13,
@@ -536,14 +537,16 @@
       0.5,
       0.51
     ],
-    "anchor": 0.53,
+    "anchor": 0.405,
     "typeSize": 69,
     "colors": [
       "#213d3a",
       "#135844",
       "#fffbec",
       "#e1f4af"
-    ]
+    ],
+    "first": 0.19,
+    "last": 0.625
   },
   {
     "i": 16,
