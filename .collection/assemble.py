@@ -1,5 +1,44 @@
 from pathlib import Path
-import json
-allcards=sorted(Path('collection/data').glob('*.json'))
-print('Verified card records available:',len(allcards),flush=True)
-Path('.collection/progress.json').write_text(json.dumps({'count':len(allcards)}))
+from html import escape
+from PIL import Image,ImageDraw,ImageFont
+import json,re,hashlib,shutil,subprocess,math,sys
+root=Path('collection');src=Path('.collection');spec=json.loads((src/'manifest.json').read_text())
+allrows=json.loads(Path('发布总表.json').read_text())
+catalog={c['id']:c for c in allrows}
+records=sorted((json.loads(f.read_text()) for f in (root/'data').glob('*.json')),key=lambda c:c['i'])
+print('Verified card records available:',len(records),flush=True)
+(src/'progress.json').write_text(json.dumps({'count':len(records)}))
+if len(records)<len(spec['cards']):sys.exit(0)
+assert len(records)==len(set(''.join(c['quote'].split()) for c in allrows))==348
+covered=set()
+for c in records:
+    original=catalog[c['id']];assert c['id'] not in covered
+    covered.add(c['id'])
+    assert c['quote']==original['quote'] and c['source']==original['signature'] and c['caption']==original['caption']
+    assert ''.join(c['rows'])==c['quote'].replace('\n','').replace('\r','')
+    assert c['verifiedQR']==[1800,1080,720,480,390] and c['footer']=='-扎根本性成为爱-'
+    for alt in c['aliases']:
+        assert alt['id'] not in covered and ''.join(catalog[alt['id']]['quote'].split())==''.join(c['quote'].split()) and catalog[alt['id']]['signature']==alt['source'];covered.add(alt['id'])
+    with Image.open(root/c['file']) as pic:assert pic.size==(1800,1800)
+    with Image.open(root/c['thumb']) as pic:assert pic.size==(510,510)
+assert covered==set(catalog)
+(root/'index.html').write_text((src/'gallery.html').read_text().replace('@@CARDS@@',json.dumps(records,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')))
+shutil.copy(src/'zip.js',root/'zip.js')
+overview=root/'overviews';overview.mkdir(exist_ok=True)
+rows=[];hue='#f8f6ef';font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',22)
+for start in range(0,len(records),24):
+    cards=records[start:start+24];w=4;unit=262
+    im=Image.new('RGB',(4*unit+22,math.ceil(len(cards)/4)*(unit+22)+18),hue);d=ImageDraw.Draw(im)
+    for j,c in enumerate(cards):
+        x=12+(j%4)*unit;y=10+(j//4)*(unit+22)
+        with Image.open(root/c['thumb']) as t:im.paste(t.resize((unit-8,unit-8),Image.Resampling.LANCZOS),(x,y))
+        d.text((x+2,y+unit-6),str(c['i']).zfill(3),font=font,fill='#304c41')
+    name='overviews/%02d.jpg'%(1+start//24);im.save(root/name,quality=90,optimize=True)
+    if start%72==0:
+        sm=im.copy();sm.thumbnail((690,1080));sm.save(src/('proof-%03d.jpg'%start),quality=84)
+    rows.append('<figure><figcaption>第 %d–%d 张</figcaption><a href="%s"><img loading="lazy" src="%s" alt="第 %d 至 %d 张的卡片总览"></a></figure>'%(start+1,start+len(cards),name,name,start+1,start+len(cards)))
+(root/'overview.html').write_text('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>348 张金句总览 · 扎根本性</title><style>body{background:#faf8f1;color:#244435;font:17px/1.65 system-ui,sans-serif;max-width:1060px;margin:auto;padding:14px}a{color:inherit}h1{font:600 clamp(26px,4vw,40px) serif}figure{margin:25px 0}figcaption{margin-bottom:6px}img{width:100%;height:auto;display:block}</style><a href="./">返回米杉著作金句全集</a><h1>348 张金句总览</h1>'+''.join(rows)+'</html>')
+def git(*args):return subprocess.check_output(['git',*args],text=True).strip()
+git('add','--','collection');tree=git('write-tree')
+stats={'count':len(records),'tree':git('rev-parse',tree+':collection'),'quotes':len(covered),'books':{b:sum(c['book']==b for c in records) for b in sorted({c['book'] for c in records})},'qrWidths':[min(c['qrWidth'] for c in records),max(c['qrWidth'] for c in records)],'qrMargins':[min(c['qrMargin'] for c in records),max(c['qrMargin'] for c in records)],'bytes':sum(f.stat().st_size for f in root.rglob('*') if f.is_file()),'body':[min(c['bodySize'] for c in records),max(c['bodySize'] for c in records)]}
+(src/'release.json').write_text(json.dumps(stats,ensure_ascii=False));print(stats)

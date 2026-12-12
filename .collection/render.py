@@ -3,6 +3,7 @@ from functools import lru_cache
 from pathlib import Path
 from PIL import Image,ImageDraw,ImageFont,ImageOps,ImageFilter,ImageStat,ImageChops,ImageEnhance
 import hashlib,io,json,math,os,re,shutil,subprocess,sys,time,urllib.request,zipfile
+import urllib.parse
 import zxingcpp
 
 src=Path('.collection');out=Path('collection');cache=Path('/tmp/collection-assets');cache.mkdir(exist_ok=True)
@@ -28,9 +29,12 @@ def photograph(c):
         with Image.open(io.BytesIO(raw)) as im:assert min(im.size)>=1800,(c['photo'],im.size)
         dest.write_bytes(raw)
     return dest
-release=json.loads(fetch('https://api.github.com/repos/CyanoHao/Resource-Han-Rounded/releases/tags/v1.910'))
-asset=next(a for a in release['assets'] if 'CFF2-CN' in a['name'].upper())
-arc=cache/'rounded.7z';arc.write_bytes(fetch(asset['browser_download_url']))
+# The release asset list is HTML from the publisher and carries the versioned download links.
+asset_page=fetch('https://github.com/CyanoHao/Resource-Han-Rounded/releases/expanded_assets/v1.910').decode()
+links=re.findall(r'href="([^"]+)"',asset_page)
+font_link=next(href for href in links if 'CFF2-CN' in href.upper() and href.lower().endswith('.7z'))
+font_url=urllib.parse.urljoin('https://github.com',font_link)
+arc=cache/'rounded.7z';arc.write_bytes(fetch(font_url))
 subprocess.run(['7z','x','-y',str(arc),'-o'+str(cache/'fonts')],stdout=subprocess.DEVNULL,check=True)
 fontpath=next(p for p in (cache/'fonts').rglob('*') if p.suffix.lower()=='.otf')
 @lru_cache(256)
