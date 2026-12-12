@@ -66,9 +66,9 @@ def luminance(c):
     return sum(w*((v/255/12.92) if v<=10 else ((v/255+.055)/1.055)**2.4) for w,v in zip((.2126,.7152,.0722),c))
 def contrast(a,b): return (max(a,b)+.05)/(min(a,b)+.05)
 def quantile(nums,q): return sorted(nums)[int(q*(len(nums)-1))]
-sizecap=[119,126,127,107,115,113,112,115,125,91,108,142,111,125,144,109,128,111,132,110]
+sizecap=[119,126,127,107,115,113,112,115,125,91,108,142,111,125,144,109,106,111,132,110]
 # Horizontal and vertical focal points select a genuine square crop for every composition.
-focus=[(.50,.40),(.50,.50),(.50,.42),(.47,.50),(.53,.50),(.47,.50),(.52,.45),(.57,.50),(.52,.50),(.48,.50),(.53,.50),(.48,.49),(.49,.50),(.50,.50),(.51,.50),(.51,.50),(.51,.48),(.53,.50),(.48,.40),(.50,.52)]
+focus=[(.50,.58),(.50,.50),(.50,.42),(.47,.50),(.53,.50),(.47,.50),(.52,.45),(.57,.50),(.52,.50),(.48,.50),(.53,.50),(.48,.49),(.49,.50),(.50,.50),(.51,.50),(.51,.50),(.51,.48),(.53,.50),(.48,.40),(.50,.52)]
 anchors=[.32,.29,.30,.34,.31,.29,.37,.42,.30,.33,.34,.35,.31,.34,.29,.30,.27,.39,.30,.34]
 @lru_cache(12000)
 def width(s,n,bold):return font(n,bold).getlength(s)
@@ -96,7 +96,9 @@ def field_samples(small,rect):
 def place(c,im,rows,n,step):
     small=im.resize((96,96),res); ref=anchors[c['i']-1]*1800
     cols=styles[(c['i']-1)%len(styles)];opts=[]
-    for firstbase in range(160,1240-(len(rows)-1)*step,34):
+    first=975 if c['i']==17 else 225
+    last=1370 if c['i']==17 else 1250
+    for firstbase in range(first,last-(len(rows)-1)*step,26):
         mid=firstbase+(len(rows)-1)*step/2-n*.38
         lows=[];highs=[]
         for j,(w,runs) in enumerate(rows):
@@ -150,12 +152,12 @@ def draw(c):
     for m,color in zip(masks+[quotes],[ink,acc,acc]):maskdraw(im,m,color,bright)
     mat=re.fullmatch(r'(米杉《.*?》)\s*(第[一二三四五六七八九十百]+章|前言|译后记|序言|结语)\s*(.*)',c['source']);assert mat
     book,chapter,title=mat.groups();right=1670
-    entries=[(book+'  '+chapter,43,1365)]
-    if title: entries.append((title,35,1425))
+    entries=[(book+'  '+chapter,50,1408)]
+    if title: entries.append((title,43,1472))
     for txt,fs,base in entries:
         while width(txt,fs,False)>1450:fs-=1
         w=width(txt,fs,False);color,light=labelcolor(small,(right-w,base-fs,w,fs));mark(im,txt,fs,right,base,color,light,True)
-    footer='-扎根本性成为爱-';fs=35
+    footer='-扎根本性成为爱-';fs=39
     color,light=labelcolor(small,(725,1715,350,50))
     mark(im,footer,fs,900+width(footer,fs,False)/2,1749,color,light)
     for s in (154,160,166,172,178,184,190,200,208):
