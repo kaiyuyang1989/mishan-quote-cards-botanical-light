@@ -1,0 +1,15 @@
+name: Verify the live quote review
+on:
+  push:
+    branches: ['review/centered-sunlight-20-20261212']
+    paths: ['.sunlit-check/**']
+permissions:
+  contents: read
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the public gallery and open card 20 in the browser
+        run: python .sunlit-check/live.py
