@@ -43,7 +43,7 @@ previous={}
 if (out/'index.html').is_file():
     records=json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>',(out/'index.html').read_text(),re.S)[1])
     previous={c['i']:c for c in records}
-layout_version='quiet-growth-v1'
+layout_version='quiet-growth-v2'
 def reusable(c):
     old=previous.get(c['i'],{})
     return old.get('layoutVersion')==layout_version and all(old.get(k)==v for k,v in c.items()) and (out/c['file']).is_file() and (out/c['thumb']).is_file()
@@ -130,10 +130,12 @@ def expose(im,rect,light_text,strength):
     # A continuous photographic exposure adjustment keeps detail and avoids outlining letterforms.
     if strength<=0: return im
     x,y,w,h=rect
-    m=Image.new('L',(360,360))
-    d=ImageDraw.Draw(m)
-    d.rounded_rectangle((max(-15,(x-95)/5),max(-15,(y-58)/5),min(375,(x+w+95)/5),min(375,(y+h+58)/5)),radius=24,fill=round(255*strength))
-    mask=m.filter(ImageFilter.GaussianBlur(21)).resize(im.size,Image.Resampling.BICUBIC)
+    mid=y+h/2
+    radius=(h*.52+320) if h>155 else 230
+    # Graduated exposure follows the scene without a panel or a halo around the type.
+    column=Image.new('L',(1,360))
+    column.putdata([round(255*strength*math.exp(-((i*5-mid)/radius)**2)) for i in range(360)])
+    mask=column.resize(im.size,Image.Resampling.BILINEAR)
     tone=(12,32,34) if light_text else (255,251,229)
     return Image.composite(Image.new('RGB',im.size,tone),im,mask)
 
@@ -163,7 +165,7 @@ def draw(c):
     (_,base,ink,acc,k),small=place(c,im,rows,n,step);bright=k==2
     wmax=max(w for w,_ in rows)
     bounds=(900-wmax/2,base-n,wmax,step*(len(rows)-1)+n*1.15)
-    im=balance(im,bounds,(ink,acc),bright,5.4,.52)
+    im=balance(im,bounds,(ink,acc),bright,5.1,.24)
     masks=[Image.new('L',im.size) for _ in range(2)];pens=[ImageDraw.Draw(m) for m in masks]
     quotes=Image.new('L',im.size);qd=ImageDraw.Draw(quotes);qfont=curl(round(n*.94))
     for j,(w,runs) in enumerate(rows):
@@ -176,35 +178,44 @@ def draw(c):
     for m,color in zip(masks+[quotes],[ink,acc,acc]):maskdraw(im,m,color,bright)
     mat=re.fullmatch(r'(米杉《.*?》)\s*(第[一二三四五六七八九十百]+章|前言|译后记|序言|结语)\s*(.*)',c['source']);assert mat
     book,chapter,title=mat.groups();right=1670
-    entries=[(book+'  '+chapter,45,1318)]
-    if title: entries.append((title,38,1374))
+    entries=[(book+'  '+chapter,47,1318)]
+    if title: entries.append((title,40,1374))
     total=max(width(t,sz,False) for t,sz,_ in entries)
     rect=(right-total,1267,total,125)
     color,light=labelcolor(small,rect)
-    im=balance(im,rect,(color,),light,5.4,.49)
+    im=balance(im,rect,(color,),light,4.8,.16)
     for txt,fs,linebase in entries:
         while width(txt,fs,False)>1470:fs-=1
         mark(im,txt,fs,right,linebase,color,light,True)
-    phrase='扎根本性成为爱';fs=35;tracking=8
+    phrase='扎根本性成为爱';fs=37;tracking=7
     c['footer']='-'+phrase+'-'
     f=font(fs);span=sum(f.getlength(ch) for ch in phrase)+(len(phrase)-1)*tracking
     left=900-span/2;right_text=900+span/2;baseline=1744
     rect=(left-93,baseline-38,span+186,52)
-    color,light=labelcolor(im.resize((96,96),res),rect);im=balance(im,rect,(color,),light,5.4,.52)
+    color,light=labelcolor(im.resize((96,96),res),rect);im=balance(im,rect,(color,),light,4.8,.14)
     d=ImageDraw.Draw(im);x=left
     for ch in phrase:
         d.text((x,baseline),ch,font=f,fill=color,anchor='ls');x+=f.getlength(ch)+tracking
     for sign,origin in ((-1,left),(1,right_text)):
         a=origin+sign*22;b=origin+sign*91
         d.polygon([(a,baseline-13.9),(a,baseline-10.9),(b,baseline-11.9)],fill=color)
-    for s in (158,164,172,180,188,196,208,216,224,232,240,252,260,272,284,296):
-        final=im.copy();final.paste(raw.resize((s,s),Image.Resampling.NEAREST),((1800-s)//2,1680-s))
-        final.save(out/c['file'],'JPEG',quality=94,subsampling=0,optimize=True)
-        with Image.open(out/c['file']) as pic:
-            scales=[1800,1080,720,480,390]
-            passed=[w for w in scales if (hit:=zxingcpp.read_barcode(pic.resize((w,w),res))) and hit.text==expected.text]
-            if len(passed)==len(scales):break
-    else: raise ValueError('QR '+c['id'])
+    scales=[1800,1080,720,480,390]
+    tile=im.crop((720,1380,1080,1740))
+    fit=None
+    for s in range(192,297):
+        logo=raw.resize((s,s),Image.Resampling.NEAREST)
+        for dx,dy in ((0,0),(-2,1),(1,-1),(0,2),(-1,2),(2,3),(-2,3),(1,-2)):
+            xy=((360-s)//2+dx,304-s+dy)
+            if xy[1]<0:continue
+            sample=tile.copy();sample.paste(logo,xy)
+            if not all((hit:=zxingcpp.read_barcode(sample.resize((z,z),res))) and hit.text==expected.text for z in (78,96)):continue
+            final=im.copy();final.paste(logo,(xy[0]+720,xy[1]+1380))
+            final.save(out/c['file'],'JPEG',quality=94,subsampling=0,optimize=True)
+            with Image.open(out/c['file']) as pic:
+                passed=[w for w in scales if (hit:=zxingcpp.read_barcode(pic.resize((w,w),res))) and hit.text==expected.text]
+            if len(passed)==len(scales):fit=(s,dx,dy);break
+        if fit:break
+    if fit is None: raise ValueError('QR '+c['id'])
     final.resize((510,510),res).save(out/c['thumb'],quality=89,optimize=True)
     c.update(baseline=base,mode='ivory' if bright else 'ink',qrWidth=s,verifiedQR=passed,center=900,bodySize=n,license='Pexels')
     print(c['i'],c['id'],n,base,s,flush=True)

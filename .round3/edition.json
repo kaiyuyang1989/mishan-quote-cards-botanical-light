@@ -59,9 +59,9 @@
     "imgurl": "https://images.pexels.com/photos/12265352/pexels-photo-12265352.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
     "crop": [
       0.5,
-      0.59
+      0.96
     ],
-    "anchor": 0.48,
+    "anchor": 0.49,
     "typeSize": 73,
     "colors": [
       "#213d3a",
@@ -147,31 +147,35 @@
   },
   {
     "i": 5,
-    "id": "内在拥抱_075",
-    "book": "内在拥抱",
-    "quote": "每一个事物都在另一个事物里，整体存在于每个部分中。",
-    "caption": "#内在拥抱\n当你只看见一个局部时，完整的世界可能藏在哪里？",
-    "source": "米杉《内在父母与内在小孩的拥抱》第五章 系统心理学",
+    "id": "由心咨询_039",
+    "book": "由心咨询",
+    "quote": "镜射是一种态度，一种开放、接纳、无评判的态度，完全以我们面前的这个人为中心，对一切都说“是”，在适当的机会像镜子一般反射回去。",
+    "caption": "#由心咨询\n一面真正的“镜子”，先要用怎样的态度面对眼前的人？",
+    "source": "米杉《由心咨询》第三章 与来访者面对面 匹配、倾听、镜射、赋力",
     "rows": [
-      "每一个事物都在另一个事物里，",
-      "整体存在于每个部分中。"
+      "镜射是一种态度，",
+      "一种开放、接纳、无评判的态度，",
+      "完全以我们面前的这个人为中心，",
+      "对一切都说“是”，",
+      "在适当的机会像镜子一般反射回去。"
     ],
     "accent": [
-      "整体",
-      "每个部分"
+      "开放、接纳",
+      "无评判",
+      "像镜子一般"
     ],
     "file": "cards/05.jpg",
     "thumb": "thumbs/05.jpg",
-    "photo": "13467974",
-    "photographer": "Patrice Wuine",
-    "sourceURL": "https://www.pexels.com/photo/dragonfly-perched-on-a-leaf-in-the-water-13467974/",
-    "imgurl": "https://images.pexels.com/photos/13467974/pexels-photo-13467974.jpeg?auto=compress&cs=tinysrgb&w=4400&q=95",
+    "photo": "17133467",
+    "photographer": "Lukas Rodriguez",
+    "sourceURL": "https://www.pexels.com/photo/yosemite-film-17133467/",
+    "imgurl": "https://images.pexels.com/photos/17133467/pexels-photo-17133467.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
     "crop": [
-      0.4,
-      0.5
+      0.5,
+      0
     ],
-    "anchor": 0.24,
-    "typeSize": 85,
+    "anchor": 0.25,
+    "typeSize": 73,
     "colors": [
       "#373a2c",
       "#795019",
@@ -202,35 +206,32 @@
     "imgurl": "https://images.pexels.com/photos/37837536/pexels-photo-37837536.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
     "crop": [
       0.5,
-      0.5
+      1
     ],
-    "anchor": 0.35,
+    "anchor": 0.55,
     "typeSize": 82,
     "colors": [
       "#293c31",
       "#605020",
       "#fff8e7",
       "#e2edab"
-    ]
+    ],
+    "first": 0.4
   },
   {
     "i": 7,
-    "id": "由心咨询_039",
-    "book": "由心咨询",
-    "quote": "镜射是一种态度，一种开放、接纳、无评判的态度，完全以我们面前的这个人为中心，对一切都说“是”，在适当的机会像镜子一般反射回去。",
-    "caption": "#由心咨询\n一面真正的“镜子”，先要用怎样的态度面对眼前的人？",
-    "source": "米杉《由心咨询》第三章 与来访者面对面 匹配、倾听、镜射、赋力",
+    "id": "内在拥抱_075",
+    "book": "内在拥抱",
+    "quote": "每一个事物都在另一个事物里，整体存在于每个部分中。",
+    "caption": "#内在拥抱\n当你只看见一个局部时，完整的世界可能藏在哪里？",
+    "source": "米杉《内在父母与内在小孩的拥抱》第五章 系统心理学",
     "rows": [
-      "镜射是一种态度，",
-      "一种开放、接纳、无评判的态度，",
-      "完全以我们面前的这个人为中心，",
-      "对一切都说“是”，",
-      "在适当的机会像镜子一般反射回去。"
+      "每一个事物都在另一个事物里，",
+      "整体存在于每个部分中。"
     ],
     "accent": [
-      "开放、接纳",
-      "无评判",
-      "像镜子一般"
+      "整体",
+      "每个部分"
     ],
     "file": "cards/07.jpg",
     "thumb": "thumbs/07.jpg",
@@ -239,17 +240,19 @@
     "sourceURL": "https://www.pexels.com/photo/little-egret-on-water-12200831/",
     "imgurl": "https://images.pexels.com/photos/12200831/pexels-photo-12200831.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
     "crop": [
-      0.4,
+      0,
       0.5
     ],
-    "anchor": 0.27,
-    "typeSize": 71,
+    "anchor": 0.11,
+    "typeSize": 78,
     "colors": [
       "#213947",
       "#385567",
       "#fff9e7",
       "#bdecd9"
-    ]
+    ],
+    "first": 0.08,
+    "last": 0.4
   },
   {
     "i": 8,
@@ -493,10 +496,10 @@
     "sourceURL": "https://www.pexels.com/photo/a-turtle-submerged-in-blue-water-7177188/",
     "imgurl": "https://images.pexels.com/photos/7177188/pexels-photo-7177188.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
     "crop": [
-      0.48,
-      0.43
+      0.5,
+      1
     ],
-    "anchor": 0.39,
+    "anchor": 0.24,
     "typeSize": 75,
     "colors": [
       "#213947",
@@ -710,15 +713,15 @@
     ],
     "file": "cards/20.jpg",
     "thumb": "thumbs/20.jpg",
-    "photo": "7379775",
-    "photographer": "Lara",
-    "sourceURL": "https://www.pexels.com/photo/purple-flowers-on-the-tree-branch-7379775/",
-    "imgurl": "https://images.pexels.com/photos/7379775/pexels-photo-7379775.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
+    "photo": "38510810",
+    "photographer": "Duc Nguyen",
+    "sourceURL": "https://www.pexels.com/photo/scenic-rice-fields-and-limestone-mountains-at-sunrise-38510810/",
+    "imgurl": "https://images.pexels.com/photos/38510810/pexels-photo-38510810.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
     "crop": [
-      0.5,
-      0.49
+      0.55,
+      0.5
     ],
-    "anchor": 0.44,
+    "anchor": 0.32,
     "typeSize": 77,
     "colors": [
       "#393343",
