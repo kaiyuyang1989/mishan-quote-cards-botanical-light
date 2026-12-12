@@ -44,7 +44,7 @@ def font(size,bold=False):
     values=[]
     for ax in axes:
         name=ax['name'].decode('utf8','replace').lower()
-        val=(620 if bold else 445) if 'weight' in name else ax['maximum'] if 'round' in name else ax['default']
+        val=(650 if bold else 485) if 'weight' in name else ax['maximum'] if 'round' in name else ax['default']
         values.append(min(ax['maximum'],max(ax['minimum'],val)))
     f.set_variation_by_axes(values)
     return f
@@ -106,11 +106,47 @@ def place(c,im,rows,n,step):
         for k in ([c['inkMode']] if 'inkMode' in c else (0,2)):
             ink,acc=map(colorhex,cols[k:k+2])
             v=[contrast(luminance(ink),z) for z in lows]+[contrast(luminance(acc),z) for z in highs]
-            score=min(quantile(v,.10),7.2)+.22*min(quantile(v,.50),9)-abs(mid-ref)/245
+            score=min(quantile(v,.10),8.0)+.27*min(quantile(v,.50),10)-abs(mid-ref)/285-.35*(quantile(lows+highs,.85)-quantile(lows+highs,.15))
             opts.append((score,firstbase,ink,acc,k))
     assert opts,(c['id'],n,step)
     return max(opts),small
+def backdrop(im,mask,bright,detail=False):
+    """Feather the exposure around whole glyphs so strokes stay solid at phone size."""
+    bbox=mask.getbbox()
+    if bbox is None:return
+    pad=28 if detail else 65
+    x,y,r,b=bbox
+    box=(max(0,x-pad),max(0,y-pad),min(im.width,r+pad),min(im.height,b+pad))
+    cut=mask.crop(box)
+    tiny=cut.resize(tuple(max(1,(s+2)//3) for s in cut.size),Image.Resampling.BOX)
+    halo=tiny.filter(ImageFilter.MaxFilter(7 if detail else 11)).filter(ImageFilter.GaussianBlur(2.1 if detail else 4.6))
+    halo=halo.resize(cut.size,Image.Resampling.BILINEAR)
+    tint=(23,35,45) if bright else (255,250,230)
+    area=im.crop(box)
+    area.paste(tint,(0,0),halo.point(lambda v:round(v*(.67 if detail else .76))))
+    im.paste(area,box[:2])
+def contrast_at_ink(im,mask,col):
+    bbox=mask.getbbox()
+    if bbox is None:return 21
+    a=mask.crop(bbox)
+    size=tuple(max(1,(s+3)//4) for s in a.size)
+    levels=a.resize(size,Image.Resampling.BOX).getdata()
+    pixels=im.crop(bbox).resize(size,Image.Resampling.BOX).getdata()
+    target=luminance(col)
+    vals=[contrast(target,luminance(pixel)) for coverage,pixel in zip(levels,pixels) if coverage>=125]
+    return quantile(vals,.10) if vals else 21
+def proof_ink(im,mask,col,bright,target):
+    score=contrast_at_ink(im,mask,col)
+    # Protect only this colour's strokes if the underlying petals or ripples still show through.
+    if score<target:
+        for _ in range(3):
+            backdrop(im,mask,bright,True)
+            score=contrast_at_ink(im,mask,col)
+            if score>=target:break
+    return score
 def maskdraw(im,mask,col,bright,weight=1,detail=False):
+    backdrop(im,mask,bright,detail)
+    proof_ink(im,mask,col,bright,5.4 if detail else 5.8)
     im.paste(col,(0,0),mask)
 
 def expose(im,rect,light_text,strength):
@@ -156,7 +192,11 @@ def mark(im,txt,size,x,base,ink,bright,italic=False):
     if italic: layer=layer.transform(layer.size,Image.Transform.AFFINE,(1,.20,-.20*h/2,0,1,0),resample=Image.Resampling.BICUBIC)
     layer=layer.crop(layer.getbbox());m=Image.new('L',im.size);m.paste(layer,(int(x-layer.width),base-layer.height));maskdraw(im,m,ink,bright,.94,True)
 def draw(c):
-    im=scenery(c);i=c['i']-1
+    im=scenery(c)
+    c['photoDigest']=hashlib.sha256(photograph(c).read_bytes()).hexdigest()
+    tiny=im.convert('L').resize((9,8),res)
+    v=list(tiny.getdata())
+    c['sceneHash']=format(sum((v[9*y+x]>v[9*y+x+1])<<(8*y+x) for y in range(8) for x in range(8)),'016x')
     for n in range(c.get('typeSize',86),42,-1):
         rows=lines(c,n)
         step=round(n*(1.77 if len(rows)<7 else 1.58 if len(rows)<10 else 1.47))
@@ -173,7 +213,7 @@ def draw(c):
             length=width(txt,fs,bold)
             samples.append(((x,base+j*step-fs*.81,length,fs*.82),acc if bold else ink))
             x+=length
-    im=balance(im,bounds,(ink,acc),bright,5.1,.46,samples)
+    im=balance(im,bounds,(ink,acc),bright,5.4,.30,samples)
     masks=[Image.new('L',im.size) for _ in range(2)];pens=[ImageDraw.Draw(m) for m in masks]
     quotes=Image.new('L',im.size);qd=ImageDraw.Draw(quotes);qfont=curl(round(n*.94))
     for j,(w,runs) in enumerate(rows):
@@ -183,8 +223,13 @@ def draw(c):
         for txt,fs,b in runs:
             pens[int(b)].text((x,baseline),txt,font=font(fs,b),fill=255,anchor='ls');x+=width(txt,fs,b)
         assert abs(x-(900+w/2))<.01
-    for m,color in zip(masks+[quotes],[ink,acc,acc]):maskdraw(im,m,color,bright)
-    right=1670;drop=0
+    accent_mask=ImageChops.lighter(masks[1],quotes)
+    backdrop(im,ImageChops.lighter(masks[0],accent_mask),bright)
+    for m,color in ((masks[0],ink),(accent_mask,acc)):proof_ink(im,m,color,bright,6.0)
+    c['inkContrast']=round(min(contrast_at_ink(im,masks[0],ink),contrast_at_ink(im,accent_mask,acc)),2)
+    assert c['inkContrast']>=4.8,(c['id'],c['inkContrast'])
+    im.paste(ink,(0,0),masks[0]);im.paste(acc,(0,0),accent_mask)
+    right=1670;drop=c.get('sourceDrop',0)
     if c['id']=='内在拥抱_012':
         entries=[('米杉著　倪男奇译　《内在父母与内在小孩的拥抱》',48,1308),('第一部分　理解我们是谁　1我不是什么：人格',43,1367),('世界图书出版社',36,1415)]
     else:
@@ -199,7 +244,7 @@ def draw(c):
     im=balance(im,rect,(color,),light,4.8,.36)
     for txt,fs,linebase in entries:
         while width(txt,fs,False)>1470:fs-=1
-        mark(im,txt,fs,right,linebase,color,light,True)
+        mark(im,txt,fs,right,linebase+drop,color,light,True)
     phrase='扎根本性成为爱';fs=41;tracking=6
     c['footer']='-'+phrase+'-'
     f=font(fs);span=sum(f.getlength(ch) for ch in phrase)+(len(phrase)-1)*tracking
@@ -208,12 +253,13 @@ def draw(c):
     color,light=labelcolor(im.resize((96,96),res),rect)
     if 'footerInk' in c:color=tuple(c['footerInk']);light=True
     im=balance(im,rect,(color,),light,5.3,c.get('footerLimit',.29))
-    d=ImageDraw.Draw(im);x=left
+    footer=Image.new('L',im.size);d=ImageDraw.Draw(footer);x=left
     for ch in phrase:
-        d.text((x,baseline),ch,font=f,fill=color,anchor='ls');x+=f.getlength(ch)+tracking
+        d.text((x,baseline),ch,font=f,fill=255,anchor='ls');x+=f.getlength(ch)+tracking
     for sign,origin in ((-1,left),(1,right_text)):
         a=origin+sign*22;b=origin+sign*91
-        d.polygon([(a,baseline-13.9),(a,baseline-10.9),(b,baseline-11.9)],fill=color)
+        d.polygon([(a,baseline-13.9),(a,baseline-10.9),(b,baseline-11.9)],fill=255)
+    maskdraw(im,footer,color,light,detail=True)
     scales=[1800,1080,720,480,390]
     # Sample a surrounding photo tile aligned to every final verification grid.
     tile=im.crop((720,1320,1080,1740))
@@ -243,36 +289,24 @@ def draw(c):
     c.update(baseline=base,mode='ivory' if bright else 'ink',qrWidth=s,verifiedQR=passed,center=900,bodySize=n,license='Unsplash' if 'unsplash.com' in c['sourceURL'] else 'Pexels')
     print(c['i'],c['id'],n,base,s,flush=True)
 
-def check_image(path):
-    with Image.open(path) as im:
-        assert im.size==(1800,1800)
-        return all((hit:=zxingcpp.read_barcode(im.resize((w,w),res))) and hit.text==expected.text for w in [1800,1080,720,480,390])
-def simple_fallbacks(c):
-    f=pool[c['photo']];backup=[p for p in pool.values() if p['theme']==f['theme'] and p['sourceURL']!=f['sourceURL']]
-    backup.sort(key=lambda p:hashlib.sha256((c['id']+p['photo']).encode()).digest())
-    return [f]+backup
-def choose(c):
-    for photo in simple_fallbacks(c):
-        c.update(photo)
-        try:photograph(c);return
-        except Exception as e: print('photograph unavailable',photo['photo'],str(e)[:85],flush=True)
-    raise ValueError('No accessible photographs for '+c['id'])
 def palette(c):
     return {'flower':['#382f40','#803f61','#fff7e9','#ffe4b2'],'tree':['#203e39','#345f37','#fff8ea','#fff0ad'],'mountain':['#1e3949','#1b5262','#fff8e5','#ffebaf'],'water':['#173d46','#135865','#f6f8e8','#ffffff'],'wildlife':['#343a34','#784321','#fff6e8','#ffdf91']}[c['theme']]
 own=[c for c in cards if (c['i']-1)%workers==slot]
-def copy_fourth(c):
-    old=small[c['fourth']-1];assert old['id']==c['id'] and old['quote']==c['quote']
-    for key in ('file','thumb'):shutil.copyfile(edition/old[key],out/c[key])
-    for key in ('photo','sourceURL','photographer','license','mode','verifiedQR','qrWidth','qrMargin','bodySize','rows','accent','footer'): c[key]=old[key]
-    assert check_image(out/c['file'])
-for c in own:
+def render_one(c):
     original=catalog[c['id']]
     assert c['quote']==original['quote'] and c['source']==original['signature'] and ''.join(c['rows'])==c['quote'].replace('\n','').replace('\r','')
     info=out/'data'/('%03d.json'%c['i'])
-    if info.is_file() and (out/c['file']).is_file() and (out/c['thumb']).is_file() and json.loads(info.read_text()).get('revision')==c.get('revision'):continue
+    if info.is_file() and (out/c['file']).is_file() and (out/c['thumb']).is_file() and json.loads(info.read_text()).get('revision')==c.get('revision'):return
     c['revision']=c.get('revision')
-    if 'fourth' in c:copy_fourth(c)
-    else:
-        choose(c);c['colors']=palette(c);draw(c)
-    keys='revision i id book quote source caption aliases rows accent file thumb sourceURL photographer license mode verifiedQR qrWidth qrMargin bodySize footer'.split()
+    c.update(pool[c['photo']]);c.setdefault('colors',palette(c));draw(c)
+    keys='revision i id book quote source caption aliases rows accent file thumb sourceURL photographer license mode verifiedQR qrWidth qrMargin bodySize footer inkContrast photoDigest sceneHash'.split()
     info.write_text(json.dumps({k:c[k] for k in keys},ensure_ascii=False));print('done',c['i'],flush=True)
+
+failures=[]
+for c in own:
+    try:render_one(c)
+    except Exception as error:
+        import traceback
+        traceback.print_exc()
+        failures.append((c['i'],str(error)))
+if failures:raise RuntimeError(failures)

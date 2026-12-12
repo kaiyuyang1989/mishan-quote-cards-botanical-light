@@ -8,7 +8,7 @@ def get(url):
 def equal(path):
     expected=(root/path).read_bytes()
     for tries in range(5):
-        try:assert hashlib.sha256(get(base+path)).digest()==hashlib.sha256(expected).digest(),path;return
+        try:assert hashlib.sha256(get(base+path+'?v=light3')).digest()==hashlib.sha256(expected).digest(),path;return
         except Exception:
             if tries==4:raise
             time.sleep(3+tries)
@@ -43,7 +43,7 @@ with webdriver.Chrome(options=o) as d:
     assert '347 / 347' in el('counter').text
     tap(el('prev'));assert '346 / 347' in el('counter').text
     el('q').send_keys(data[0]['aliases'][0]['id']);wait.until(lambda _:len(d.find_elements(By.CSS_SELECTOR,'.tile'))==1)
-    tap(d.find_element(By.CLASS_NAME,'tile'));assert el('full').get_attribute('src').endswith('001.jpg')
+    tap(d.find_element(By.CLASS_NAME,'tile'));assert el('full').get_attribute('src').split('?')[0].endswith('001.jpg')
     tap(el('note'));el('entry').send_keys('layout-check');tap(el('dismiss'))
     tap(el('overall'));el('entry').send_keys('collection-check');tap(el('review'));assert 'layout-check' in el('summary').text
     tap(el('dismiss'))
