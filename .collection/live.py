@@ -8,7 +8,7 @@ def get(url):
 def equal(path):
     expected=(root/path).read_bytes()
     for tries in range(5):
-        try:assert hashlib.sha256(get(base+path+'?v=light3')).digest()==hashlib.sha256(expected).digest(),path;return
+        try:assert hashlib.sha256(get(base+path+'?v=light4')).digest()==hashlib.sha256(expected).digest(),path;return
         except Exception:
             if tries==4:raise
             time.sleep(3+tries)

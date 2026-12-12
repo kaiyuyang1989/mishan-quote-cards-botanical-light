@@ -110,7 +110,7 @@ def place(c,im,rows,n,step):
             opts.append((score,firstbase,ink,acc,k))
     assert opts,(c['id'],n,step)
     return max(opts),small
-def backdrop(im,mask,bright,detail=False):
+def backdrop(im,mask,bright,detail=False,reinforce=False):
     """Feather the exposure around whole glyphs so strokes stay solid at phone size."""
     bbox=mask.getbbox()
     if bbox is None:return
@@ -123,6 +123,12 @@ def backdrop(im,mask,bright,detail=False):
     halo=halo.resize(cut.size,Image.Resampling.BILINEAR)
     tint=(23,35,45) if bright else (255,250,230)
     area=im.crop(box)
+    if not reinforce:
+        local=area.resize(tiny.size,Image.Resampling.BOX).convert('L').filter(ImageFilter.GaussianBlur(4))
+        def protection(v):
+            need=(v-82)/102 if bright else (215-v)/110
+            return round(255*(.24+.76*min(1,max(0,need))))
+        halo=ImageChops.multiply(halo,local.point(protection).resize(cut.size,Image.Resampling.BILINEAR))
     area.paste(tint,(0,0),halo.point(lambda v:round(v*(.67 if detail else .76))))
     im.paste(area,box[:2])
 def contrast_at_ink(im,mask,col):
@@ -140,7 +146,7 @@ def proof_ink(im,mask,col,bright,target):
     # Protect only this colour's strokes if the underlying petals or ripples still show through.
     if score<target:
         for _ in range(3):
-            backdrop(im,mask,bright,True)
+            backdrop(im,mask,bright,True,True)
             score=contrast_at_ink(im,mask,col)
             if score>=target:break
     return score
@@ -241,7 +247,6 @@ def draw(c):
     total=max(width(t,sz,False) for t,sz,_ in entries)
     rect=(right-total,1284+drop,total,145)
     color,light=labelcolor(im.resize((96,96),res),rect)
-    im=balance(im,rect,(color,),light,4.8,.36)
     for txt,fs,linebase in entries:
         while width(txt,fs,False)>1470:fs-=1
         mark(im,txt,fs,right,linebase+drop,color,light,True)
@@ -252,7 +257,6 @@ def draw(c):
     rect=(left-93,baseline-38,span+186,52)
     color,light=labelcolor(im.resize((96,96),res),rect)
     if 'footerInk' in c:color=tuple(c['footerInk']);light=True
-    im=balance(im,rect,(color,),light,5.3,c.get('footerLimit',.29))
     footer=Image.new('L',im.size);d=ImageDraw.Draw(footer);x=left
     for ch in phrase:
         d.text((x,baseline),ch,font=f,fill=255,anchor='ls');x+=f.getlength(ch)+tracking
@@ -290,7 +294,7 @@ def draw(c):
     print(c['i'],c['id'],n,base,s,flush=True)
 
 def palette(c):
-    return {'flower':['#382f40','#803f61','#fff7e9','#ffe4b2'],'tree':['#203e39','#345f37','#fff8ea','#fff0ad'],'mountain':['#1e3949','#1b5262','#fff8e5','#ffebaf'],'water':['#173d46','#135865','#f6f8e8','#ffffff'],'wildlife':['#343a34','#784321','#fff6e8','#ffdf91']}[c['theme']]
+    return {'flower':['#382f40','#803f61','#fff7e9','#ffe4b2'],'tree':['#203e39','#345f37','#fff8ea','#fff0ad'],'mountain':['#1e3949','#1b5262','#fff8e5','#ffebaf'],'water':['#173d46','#78421f','#fff9ee','#ffe2a0'],'wildlife':['#343a34','#784321','#fff6e8','#ffdf91']}[c['theme']]
 own=[c for c in cards if (c['i']-1)%workers==slot]
 def render_one(c):
     original=catalog[c['id']]

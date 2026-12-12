@@ -50,7 +50,7 @@ for start in range(0,len(records),24):
     name='overviews/%02d.jpg'%(1+start//24);im.save(root/name,quality=90,optimize=True)
     if start%72==0:
         sm=im.copy();sm.thumbnail((690,1080));sm.save(src/('proof-%03d.jpg'%start),quality=84)
-    rows.append('<figure><figcaption>第 %d–%d 张</figcaption><a href="%s"><img loading="lazy" src="%s" alt="第 %d 至 %d 张的卡片总览"></a></figure>'%(start+1,start+len(cards),name+'?v=light3',name+'?v=light3',start+1,start+len(cards)))
+    rows.append('<figure><figcaption>第 %d–%d 张</figcaption><a href="%s"><img loading="lazy" src="%s" alt="第 %d 至 %d 张的卡片总览"></a></figure>'%(start+1,start+len(cards),name+'?v=light4',name+'?v=light4',start+1,start+len(cards)))
 (root/'overview.html').write_text('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>347 张金句总览 · 扎根本性</title><style>body{background:#faf8f1;color:#244435;font:17px/1.65 system-ui,sans-serif;max-width:1060px;margin:auto;padding:14px}a{color:inherit}h1{font:600 clamp(26px,4vw,40px) serif}figure{margin:25px 0}figcaption{margin-bottom:6px}img{width:100%;height:auto;display:block}</style><a href="./">返回米杉著作金句全集</a><h1>347 张金句总览</h1>'+''.join(rows)+'</html>')
 def git(*args):return subprocess.check_output(['git',*args],text=True).strip()
 git('add','--','collection');tree=git('write-tree')
