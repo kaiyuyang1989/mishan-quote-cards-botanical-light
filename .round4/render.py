@@ -233,9 +233,10 @@ def draw(c):
         hit=zxingcpp.read_barcode(pic)
         return hit and hit.text==expected.text
     # A small source margin and a whole-image decoding check keep the badge unobtrusive.
-    for s in range(177,211):
+    for inset,s in [(inset,s) for low,high in ((180,195),(195,207),(207,224),(224,246)) for inset in (8,6,9,7) for s in range(low,high)]:
+        source=raw.crop((inset,inset,142-inset,142-inset))
         logo=source.resize((s,s),Image.Resampling.NEAREST)
-        for dx,dy in ((0,0),(-1,0),(1,0),(0,-1),(0,1),(-1,1),(1,1),(-2,-1),(2,2),(1,-2),(-2,2),(2,-2),(0,3),(-3,0),(2,1),(-1,2),(3,2),(-3,-2)):
+        for dx,dy in ((0,0),(-1,0),(1,0),(0,-1),(0,1),(-1,1),(1,1),(-2,-1),(2,2),(1,-2),(-2,2),(2,-2),(0,3),(-3,0),(2,1),(-1,2),(3,2),(-3,-2),(0,-8),(2,-9),(-2,-11),(1,7),(-2,6),(0,-16),(0,11),(1,-16),(2,9)):
             xy=((360-s)//2+dx,364-s+dy)
             sample=tile.copy();sample.paste(logo,xy)
             if not detects(sample.resize((78,91),res)) or not detects(sample.resize((96,112),res)):continue
@@ -246,7 +247,7 @@ def draw(c):
             if len(passed)==len(scales):fit=(s,dx,dy);break
         if fit:break
     if fit is None: raise ValueError('compact QR '+c['id'])
-    c['qrMargin']=round(s*5/126)
+    c['qrMargin']=round(s*(13-inset)/(142-2*inset))
     final.resize((510,510),res).save(out/c['thumb'],quality=89,optimize=True)
     c.update(baseline=base,mode='ivory' if bright else 'ink',qrWidth=s,verifiedQR=passed,center=900,bodySize=n,license='Pexels')
     print(c['i'],c['id'],n,base,s,flush=True)
