@@ -22,19 +22,20 @@
     "sourceURL": "https://www.pexels.com/photo/macro-of-fern-unrolling-young-frond-6358343/",
     "imgurl": "https://images.pexels.com/photos/6358343/pexels-photo-6358343.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
     "crop": [
-      0.5,
+      0.04,
       0.5
     ],
-    "anchor": 0.52,
-    "first": 0.38,
-    "last": 0.71,
-    "typeSize": 91,
+    "anchor": 0.645,
+    "first": 0.585,
+    "last": 0.752,
+    "typeSize": 81,
     "colors": [
       "#18362d",
       "#145636",
-      "#fff5dd",
-      "#ffffff"
-    ]
+      "#fff4dc",
+      "#ffdd99"
+    ],
+    "sourceDrop": 39
   },
   {
     "i": 2,
@@ -104,16 +105,17 @@
       0.5,
       0.5
     ],
-    "anchor": 0.53,
-    "first": 0.32,
-    "last": 0.72,
-    "typeSize": 82,
+    "anchor": 0.6,
+    "first": 0.485,
+    "last": 0.733,
+    "typeSize": 77,
     "colors": [
       "#3e3234",
       "#733941",
       "#fff3db",
       "#ffffff"
-    ]
+    ],
+    "sourceDrop": 27
   },
   {
     "i": 4,
@@ -140,17 +142,17 @@
     "imgurl": "https://images.pexels.com/photos/40674402/pexels-photo-40674402.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
     "crop": [
       0.5,
-      0.5
+      1
     ],
     "anchor": 0.45,
     "first": 0.14,
     "last": 0.7,
     "typeSize": 87,
     "colors": [
-      "#3a3226",
-      "#763919",
-      "#fff6e4",
-      "#fff0aa"
+      "#17392b",
+      "#61402c",
+      "#fff7ed",
+      "#ffdd92"
     ]
   },
   {
@@ -221,10 +223,10 @@
     "last": 0.35,
     "typeSize": 91,
     "colors": [
-      "#18362d",
-      "#145636",
-      "#fff5dd",
-      "#ffffff"
+      "#153a30",
+      "#395338",
+      "#f4f4e9",
+      "#fff1aa"
     ]
   },
   {
@@ -238,7 +240,8 @@
       "感受只是能量，",
       "这是你可以观察、把握、转化之所在，",
       "在此时此地，在你的身体里。",
-      "我们需要识别出与之关联的记忆和认知模式，",
+      "我们需要识别出与之关联的",
+      "记忆和认知模式，",
       "我们需要把这些统统带入",
       "可以释放和转化的治疗空间。"
     ],
@@ -258,9 +261,9 @@
       0.5
     ],
     "anchor": 0.36,
-    "first": 0.1,
-    "last": 0.7,
-    "typeSize": 73,
+    "first": 0.09,
+    "last": 0.704,
+    "typeSize": 77,
     "colors": [
       "#123745",
       "#135463",
@@ -320,22 +323,22 @@
     ],
     "file": "cards/09.jpg",
     "thumb": "thumbs/09.jpg",
-    "photo": "41269639",
-    "photographer": "Hugo Guillemard",
-    "sourceURL": "https://www.pexels.com/photo/serene-japanese-garden-with-stone-lantern-41269639/",
-    "imgurl": "https://images.pexels.com/photos/41269639/pexels-photo-41269639.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
+    "photo": "15582743",
+    "photographer": "Ahmadreza fs",
+    "sourceURL": "https://www.pexels.com/photo/a-tree-reflected-in-water-15582743/",
+    "imgurl": "https://images.pexels.com/photos/15582743/pexels-photo-15582743.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
     "crop": [
       0.5,
       0.5
     ],
-    "anchor": 0.21,
-    "first": 0.12,
-    "last": 0.48,
+    "anchor": 0.565,
+    "first": 0.48,
+    "last": 0.71,
     "typeSize": 87,
     "colors": [
-      "#18362d",
-      "#145636",
-      "#fff5dd",
+      "#183447",
+      "#693f3a",
+      "#f4f4e9",
       "#ffffff"
     ]
   },
@@ -369,10 +372,10 @@
     "last": 0.54,
     "typeSize": 84,
     "colors": [
-      "#123745",
-      "#135463",
-      "#edf5ef",
-      "#ffffff"
+      "#183a42",
+      "#75361d",
+      "#fff6ea",
+      "#ffdda7"
     ]
   },
   {
@@ -436,9 +439,9 @@
       0.5,
       0.5
     ],
-    "anchor": 0.18,
+    "anchor": 0.19,
     "first": 0.09,
-    "last": 0.41,
+    "last": 0.37,
     "typeSize": 87,
     "colors": [
       "#18362d",
@@ -455,7 +458,8 @@
     "caption": "#由心咨询\n想给奇迹留出位置，可以从怎样看待每件事、每个人开始？",
     "source": "米杉《由心咨询》第七章 对认知模式进行工作",
     "rows": [
-      "如果你喜欢奇迹发生，请你现在就调整好自己，",
+      "如果你喜欢奇迹发生，",
+      "请你现在就调整好自己，",
       "如果你准备好迎接它们，它们就会发生。",
       "期待最好的，从每一件事情上、",
       "每一个人身上发现最好的。",
@@ -477,9 +481,9 @@
       0.5
     ],
     "anchor": 0.33,
-    "first": 0.11,
-    "last": 0.68,
-    "typeSize": 75,
+    "first": 0.085,
+    "last": 0.675,
+    "typeSize": 77,
     "colors": [
       "#352e43",
       "#78374e",
@@ -535,7 +539,8 @@
     "rows": [
       "知道并完全信任任何人",
       "都可以拥有通达无限的资源，",
-      "任何问题都可以解决，至少“任何挑战都可以面对”，",
+      "任何问题都可以解决，",
+      "至少“任何挑战都可以面对”，",
       "因为我们深层自我的力量",
       "拥有进行有意义的深层转换的钥匙。"
     ],
@@ -555,9 +560,9 @@
       0.5
     ],
     "anchor": 0.29,
-    "first": 0.093,
-    "last": 0.65,
-    "typeSize": 74,
+    "first": 0.085,
+    "last": 0.6,
+    "typeSize": 77,
     "colors": [
       "#3e3234",
       "#733941",
@@ -587,10 +592,10 @@
     ],
     "file": "cards/16.jpg",
     "thumb": "thumbs/16.jpg",
-    "photo": "14579258",
-    "photographer": "哲聖 林",
-    "sourceURL": "https://www.pexels.com/photo/grass-flowers-in-close-up-photography-14579258/",
-    "imgurl": "https://images.pexels.com/photos/14579258/pexels-photo-14579258.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
+    "photo": "5967954",
+    "photographer": "Lachlan Ross",
+    "sourceURL": "https://www.pexels.com/photo/waving-sea-with-splashing-water-in-sunlight-5967954/",
+    "imgurl": "https://images.pexels.com/photos/5967954/pexels-photo-5967954.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
     "crop": [
       0.5,
       0.5
@@ -600,9 +605,9 @@
     "last": 0.68,
     "typeSize": 77,
     "colors": [
-      "#3e3234",
-      "#733941",
-      "#fff3db",
+      "#13363f",
+      "#004947",
+      "#fff5e5",
       "#ffffff"
     ]
   },
@@ -752,8 +757,8 @@
     "colors": [
       "#18362d",
       "#145636",
-      "#fff5dd",
-      "#ffffff"
+      "#f9f5e7",
+      "#fff0b0"
     ]
   }
 ]

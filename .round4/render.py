@@ -198,10 +198,11 @@ def draw(c):
     for m,color in zip(masks+[quotes],[ink,acc,acc]):maskdraw(im,m,color,bright)
     mat=re.fullmatch(r'(米杉《.*?》)\s*(第[一二三四五六七八九十百]+章|前言|译后记|序言|结语)\s*(.*)',c['source']);assert mat
     book,chapter,title=mat.groups();right=1670
-    entries=[(book+'  '+chapter,47,1318)]
-    if title: entries.append((title,40,1374))
+    drop=c.get("sourceDrop",0)
+    entries=[(book+'  '+chapter,47,1318+drop)]
+    if title: entries.append((title,40,1374+drop))
     total=max(width(t,sz,False) for t,sz,_ in entries)
-    rect=(right-total,1267,total,125)
+    rect=(right-total,1267+drop,total,125)
     color,light=labelcolor(im.resize((96,96),res),rect)
     im=balance(im,rect,(color,),light,4.8,.36)
     for txt,fs,linebase in entries:
