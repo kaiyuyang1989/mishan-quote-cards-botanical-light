@@ -361,23 +361,23 @@
     ],
     "file": "cards/10.jpg",
     "thumb": "thumbs/10.jpg",
-    "photo": "20550505",
-    "photographer": "Rong Huang",
-    "sourceURL": "https://www.pexels.com/photo/pink-lotus-flower-20550505/",
-    "imgurl": "https://images.pexels.com/photos/20550505/pexels-photo-20550505.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
+    "photo": "5425705",
+    "photographer": "Kate Graur",
+    "sourceURL": "https://www.pexels.com/photo/transparent-clean-water-of-shallow-lake-5425705/",
+    "imgurl": "https://images.pexels.com/photos/5425705/pexels-photo-5425705.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
     "crop": [
       0.5,
       0.5
     ],
-    "anchor": 0.28,
-    "first": 0.13,
-    "last": 0.67,
+    "anchor": 0.35,
+    "first": 0.17,
+    "last": 0.55,
     "typeSize": 84,
     "colors": [
-      "#234539",
-      "#914958",
-      "#fff8e9",
-      "#ffdfeb"
+      "#493a29",
+      "#79502e",
+      "#fff9e5",
+      "#ffe8a2"
     ]
   },
   {
@@ -396,13 +396,13 @@
     ],
     "file": "cards/11.jpg",
     "thumb": "thumbs/11.jpg",
-    "photo": "31020302",
-    "photographer": "Sergej *****",
-    "sourceURL": "https://www.pexels.com/photo/solitary-oak-tree-in-lush-countryside-landscape-31020302/",
-    "imgurl": "https://images.pexels.com/photos/31020302/pexels-photo-31020302.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
+    "photo": "tree-VS_SAQm_ob4",
+    "photographer": "Robert Mertl",
+    "sourceURL": "https://unsplash.com/photos/two-trees-in-wildflower-meadow-VS_SAQm_ob4",
+    "imgurl": "https://images.unsplash.com/photo-1793543618752-2f7219432637?auto=format&fit=crop&w=3000&q=94",
     "crop": [
-      0.5,
-      0.5
+      0.35,
+      0.52
     ],
     "anchor": 0.22,
     "first": 0.14,
@@ -414,7 +414,7 @@
       "#fff8e8",
       "#ffe9a9"
     ],
-    "lightLift": 0.12
+    "lightLift": 0.08
   },
   {
     "i": 12,
@@ -475,10 +475,10 @@
     ],
     "file": "cards/13.jpg",
     "thumb": "thumbs/13.jpg",
-    "photo": "20128849",
-    "photographer": "René Lussi",
-    "sourceURL": "https://www.pexels.com/photo/sunlight-over-lake-in-mountains-20128849/",
-    "imgurl": "https://images.pexels.com/photos/20128849/pexels-photo-20128849.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
+    "photo": "28472529",
+    "photographer": "Bernd Röhrig",
+    "sourceURL": "https://www.pexels.com/photo/scenic-alpine-lake-with-vibrant-flowers-28472529/",
+    "imgurl": "https://images.pexels.com/photos/28472529/pexels-photo-28472529.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
     "crop": [
       0.5,
       0.5
@@ -493,7 +493,7 @@
       "#fff5df",
       "#ffffff"
     ],
-    "lightLift": 0.22,
+    "lightLift": 0.14,
     "vibrance": 1.16
   },
   {
@@ -515,17 +515,17 @@
     ],
     "file": "cards/14.jpg",
     "thumb": "thumbs/14.jpg",
-    "photo": "36109528",
-    "photographer": "@candrasaldifa",
-    "sourceURL": "https://www.pexels.com/photo/enchanting-waterfall-with-rainbow-in-lush-jungle-36109528/",
-    "imgurl": "https://images.pexels.com/photos/36109528/pexels-photo-36109528.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
+    "photo": "40524998",
+    "photographer": "Lily Lili",
+    "sourceURL": "https://www.pexels.com/photo/serene-green-foliage-over-tranquil-water-40524998/",
+    "imgurl": "https://images.pexels.com/photos/40524998/pexels-photo-40524998.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
     "crop": [
       0.5,
       0.5
     ],
-    "anchor": 0.36,
-    "first": 0.11,
-    "last": 0.67,
+    "anchor": 0.43,
+    "first": 0.22,
+    "last": 0.7,
     "typeSize": 77,
     "colors": [
       "#21493b",
@@ -714,7 +714,7 @@
     "sourceURL": "https://www.pexels.com/photo/white-cherry-blossom-tree-under-blue-sky-8259773/",
     "imgurl": "https://images.pexels.com/photos/8259773/pexels-photo-8259773.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
     "crop": [
-      0.8,
+      1,
       0.5
     ],
     "anchor": 0.32,
@@ -727,7 +727,12 @@
       "#fff5e9",
       "#ffd8da"
     ],
-    "footerLimit": 0.57
+    "footerLimit": 0.67,
+    "footerInk": [
+      255,
+      255,
+      250
+    ]
   },
   {
     "i": 20,

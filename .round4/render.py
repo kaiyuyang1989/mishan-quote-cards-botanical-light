@@ -216,7 +216,9 @@ def draw(c):
     f=font(fs);span=sum(f.getlength(ch) for ch in phrase)+(len(phrase)-1)*tracking
     left=900-span/2;right_text=900+span/2;baseline=1744
     rect=(left-93,baseline-38,span+186,52)
-    color,light=labelcolor(im.resize((96,96),res),rect);im=balance(im,rect,(color,),light,5.3,c.get('footerLimit',.29))
+    color,light=labelcolor(im.resize((96,96),res),rect)
+    if 'footerInk' in c:color=tuple(c['footerInk']);light=True
+    im=balance(im,rect,(color,),light,5.3,c.get('footerLimit',.29))
     d=ImageDraw.Draw(im);x=left
     for ch in phrase:
         d.text((x,baseline),ch,font=f,fill=color,anchor='ls');x+=f.getlength(ch)+tracking
@@ -249,7 +251,7 @@ def draw(c):
     if fit is None: raise ValueError('compact QR '+c['id'])
     c['qrMargin']=round(s*(13-inset)/(142-2*inset))
     final.resize((510,510),res).save(out/c['thumb'],quality=89,optimize=True)
-    c.update(baseline=base,mode='ivory' if bright else 'ink',qrWidth=s,verifiedQR=passed,center=900,bodySize=n,license='Pexels')
+    c.update(baseline=base,mode='ivory' if bright else 'ink',qrWidth=s,verifiedQR=passed,center=900,bodySize=n,license='Unsplash' if 'unsplash.com' in c['sourceURL'] else 'Pexels')
     print(c['i'],c['id'],n,base,s,flush=True)
 for card in cards:
     if reusable(card):
