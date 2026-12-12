@@ -1,0 +1,48 @@
+name: Render and verify the third landscape collection
+on:
+  push:
+    branches: ['review/sunlit-round3-20261212']
+    paths: ['.round3/**', '.github/workflows/sunlit-round3.yml']
+permissions:
+  contents: write
+jobs:
+  gallery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install image and QR readers
+        run: python -m pip install --quiet Pillow==11.3.0 zxing-cpp==2.3.0
+      - name: Review source photography
+        if: ${{ contains(github.event.head_commit.message, '[photo-review]') }}
+        run: |
+          python .round3/preview.py
+          git config user.name "Quote card publisher"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- .round3/contact*.jpg
+          git commit -m "Save the photography contact sheets for editing"
+          git push origin HEAD:refs/heads/review/sunlit-round3-20261212
+      - name: Draw and check the collection
+        if: ${{ !contains(github.event.head_commit.message, '[live-check]') && !contains(github.event.head_commit.message, '[photo-review]') }}
+        run: |
+          python .round3/render.py
+          git config user.name "Quote card publisher"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- sunlit-20-round3
+          git fetch --depth=1 origin main
+          python - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          def git(*args):return subprocess.check_output(['git',*args],text=True).strip()
+          tree=git('write-tree')
+          Path('.round3/release.json').write_text(json.dumps(dict(tree=git('rev-parse',tree+':sunlit-20-round3'),base=git('rev-parse','FETCH_HEAD'),base_tree=git('rev-parse','FETCH_HEAD^{tree}'))))
+          PY
+          git add -- .round3/release.json .round3/proof.jpg
+          git diff --cached --quiet || git commit -m "Save the verified third landscape gallery"
+          git push origin HEAD:refs/heads/review/sunlit-round3-20261212
+      - name: Verify the published files and viewer
+        if: ${{ contains(github.event.head_commit.message, '[live-check]') }}
+        run: python .round3/live.py
