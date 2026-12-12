@@ -1,0 +1,26 @@
+name: Review nature photography
+on:
+  push:
+    branches: ['review/sunlit-round4-20261212']
+    paths: ['.relight/photos.json', '.relight/review.py', '.github/workflows/mishan-photo-review.yml']
+permissions:
+  contents: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .relight
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip -q install Pillow
+      - run: python .relight/review.py
+      - run: |
+          git config user.name "Quote card publisher"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .relight
+          git commit -m "Record checked nature photograph contact sheets"
+          git push origin HEAD:refs/heads/review/sunlit-round4-20261212
