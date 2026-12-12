@@ -42,7 +42,7 @@ with webdriver.Chrome(options=o) as browser:
     browser.get(base+'?card=20')
     wait=WebDriverWait(browser,30);find=lambda id:browser.find_element(By.ID,id)
     wait.until(lambda _:len(browser.find_elements(By.CSS_SELECTOR,'.tile'))==20 and find('full').get_property('naturalWidth')==1800)
-    assert find('counter').text.startswith('20') and find('full').get_attribute('src').endswith('20.jpg')
+    assert find('counter').text.startswith('20') and find('full').get_attribute('src').split('?')[0].endswith('20.jpg')
     find('giveNote').click();find('entry').send_keys('layout-check');find('dismiss').click()
     find('prev').click();find('giveNote').click();assert not find('entry').get_attribute('value');find('dismiss').click()
     find('giveOverall').click();find('entry').send_keys('collection-check');find('dismiss').click()

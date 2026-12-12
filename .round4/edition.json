@@ -17,25 +17,25 @@
     ],
     "file": "cards/01.jpg",
     "thumb": "thumbs/01.jpg",
-    "photo": "6358343",
-    "photographer": "Skyler Ewing",
-    "sourceURL": "https://www.pexels.com/photo/macro-of-fern-unrolling-young-frond-6358343/",
-    "imgurl": "https://images.pexels.com/photos/6358343/pexels-photo-6358343.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
+    "photo": "30479957",
+    "photographer": "Thomas Parker",
+    "sourceURL": "https://www.pexels.com/photo/vibrant-california-poppies-in-bloom-outdoors-30479957/",
+    "imgurl": "https://images.pexels.com/photos/30479957/pexels-photo-30479957.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
     "crop": [
-      0.04,
+      0.5,
       0.5
     ],
-    "anchor": 0.61,
-    "first": 0.54,
-    "last": 0.709,
-    "typeSize": 81,
+    "anchor": 0.24,
+    "first": 0.11,
+    "last": 0.48,
+    "typeSize": 90,
     "colors": [
-      "#18362d",
-      "#145636",
-      "#fff4dc",
-      "#ffdd99"
+      "#183d35",
+      "#834320",
+      "#fff9ec",
+      "#ffe5a5"
     ],
-    "sourceDrop": 55
+    "sourceDrop": 0
   },
   {
     "i": 2,
@@ -97,25 +97,25 @@
     ],
     "file": "cards/03.jpg",
     "thumb": "thumbs/03.jpg",
-    "photo": "36516205",
-    "photographer": "Yudi Ding",
-    "sourceURL": "https://www.pexels.com/photo/beautiful-pair-of-great-crested-grebes-in-water-36516205/",
-    "imgurl": "https://images.pexels.com/photos/36516205/pexels-photo-36516205.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
+    "photo": "16264302",
+    "photographer": "Zetong Li",
+    "sourceURL": "https://www.pexels.com/photo/the-sun-is-setting-over-the-desert-with-sand-dunes-16264302/",
+    "imgurl": "https://images.pexels.com/photos/16264302/pexels-photo-16264302.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
     "crop": [
       0.5,
       0.5
     ],
-    "anchor": 0.6,
-    "first": 0.485,
-    "last": 0.733,
-    "typeSize": 77,
+    "anchor": 0.33,
+    "first": 0.16,
+    "last": 0.65,
+    "typeSize": 87,
     "colors": [
-      "#3e3234",
-      "#733941",
-      "#fff3db",
-      "#ffffff"
+      "#4b352d",
+      "#944719",
+      "#fff5df",
+      "#fff0ba"
     ],
-    "sourceDrop": 62
+    "sourceDrop": 0
   },
   {
     "i": 4,
@@ -183,16 +183,18 @@
       0.5,
       0.5
     ],
-    "anchor": 0.32,
-    "first": 0.13,
-    "last": 0.69,
+    "anchor": 0.34,
+    "first": 0.12,
+    "last": 0.68,
     "typeSize": 80,
     "colors": [
-      "#123745",
-      "#135463",
-      "#edf5ef",
+      "#173f4f",
+      "#02594d",
+      "#f9f4e9",
       "#ffffff"
-    ]
+    ],
+    "lightLift": 0.2,
+    "vibrance": 1.15
   },
   {
     "i": 6,
@@ -359,23 +361,23 @@
     ],
     "file": "cards/10.jpg",
     "thumb": "thumbs/10.jpg",
-    "photo": "7677996",
-    "photographer": "Jill Burrow",
-    "sourceURL": "https://www.pexels.com/photo/exotic-nishikigoi-fishes-on-water-pond-7677996/",
-    "imgurl": "https://images.pexels.com/photos/7677996/pexels-photo-7677996.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
+    "photo": "20550505",
+    "photographer": "Rong Huang",
+    "sourceURL": "https://www.pexels.com/photo/pink-lotus-flower-20550505/",
+    "imgurl": "https://images.pexels.com/photos/20550505/pexels-photo-20550505.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
     "crop": [
       0.5,
       0.5
     ],
-    "anchor": 0.25,
+    "anchor": 0.28,
     "first": 0.13,
-    "last": 0.54,
+    "last": 0.67,
     "typeSize": 84,
     "colors": [
-      "#183a42",
-      "#75361d",
-      "#fff6ea",
-      "#ffdda7"
+      "#234539",
+      "#914958",
+      "#fff8e9",
+      "#ffdfeb"
     ]
   },
   {
@@ -394,24 +396,25 @@
     ],
     "file": "cards/11.jpg",
     "thumb": "thumbs/11.jpg",
-    "photo": "36750167",
-    "photographer": "Nafi's Eye",
-    "sourceURL": "https://www.pexels.com/photo/solitary-tree-reflected-in-tranquil-lake-36750167/",
-    "imgurl": "https://images.pexels.com/photos/36750167/pexels-photo-36750167.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
+    "photo": "31020302",
+    "photographer": "Sergej *****",
+    "sourceURL": "https://www.pexels.com/photo/solitary-oak-tree-in-lush-countryside-landscape-31020302/",
+    "imgurl": "https://images.pexels.com/photos/31020302/pexels-photo-31020302.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
     "crop": [
       0.5,
       0.5
     ],
-    "anchor": 0.45,
-    "first": 0.33,
-    "last": 0.65,
+    "anchor": 0.22,
+    "first": 0.14,
+    "last": 0.67,
     "typeSize": 90,
     "colors": [
-      "#18362d",
-      "#145636",
-      "#fff5dd",
-      "#ffffff"
-    ]
+      "#244235",
+      "#135840",
+      "#fff8e8",
+      "#ffe9a9"
+    ],
+    "lightLift": 0.12
   },
   {
     "i": 12,
@@ -472,24 +475,26 @@
     ],
     "file": "cards/13.jpg",
     "thumb": "thumbs/13.jpg",
-    "photo": "17924629",
-    "photographer": "Jeffry Surianto",
-    "sourceURL": "https://www.pexels.com/photo/rain-clouds-over-lupines-growing-by-river-17924629/",
-    "imgurl": "https://images.pexels.com/photos/17924629/pexels-photo-17924629.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
+    "photo": "20128849",
+    "photographer": "René Lussi",
+    "sourceURL": "https://www.pexels.com/photo/sunlight-over-lake-in-mountains-20128849/",
+    "imgurl": "https://images.pexels.com/photos/20128849/pexels-photo-20128849.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
     "crop": [
       0.5,
       0.5
     ],
-    "anchor": 0.33,
-    "first": 0.085,
-    "last": 0.675,
+    "anchor": 0.38,
+    "first": 0.11,
+    "last": 0.72,
     "typeSize": 77,
     "colors": [
-      "#352e43",
-      "#78374e",
-      "#fff5e9",
-      "#ffd8da"
-    ]
+      "#193b4e",
+      "#065959",
+      "#fff5df",
+      "#ffffff"
+    ],
+    "lightLift": 0.22,
+    "vibrance": 1.16
   },
   {
     "i": 14,
@@ -510,24 +515,26 @@
     ],
     "file": "cards/14.jpg",
     "thumb": "thumbs/14.jpg",
-    "photo": "34298649",
-    "photographer": "Ivy Nguyen",
-    "sourceURL": "https://www.pexels.com/photo/dragonfly-resting-on-lotus-bud-by-pond-34298649/",
-    "imgurl": "https://images.pexels.com/photos/34298649/pexels-photo-34298649.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
+    "photo": "36109528",
+    "photographer": "@candrasaldifa",
+    "sourceURL": "https://www.pexels.com/photo/enchanting-waterfall-with-rainbow-in-lush-jungle-36109528/",
+    "imgurl": "https://images.pexels.com/photos/36109528/pexels-photo-36109528.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
     "crop": [
       0.5,
       0.5
     ],
-    "anchor": 0.48,
-    "first": 0.27,
-    "last": 0.7,
+    "anchor": 0.36,
+    "first": 0.11,
+    "last": 0.67,
     "typeSize": 77,
     "colors": [
-      "#18362d",
-      "#145636",
-      "#fff5dd",
-      "#ffffff"
-    ]
+      "#21493b",
+      "#6d3f20",
+      "#fff8e6",
+      "#ffeca1"
+    ],
+    "lightLift": 0.1,
+    "inkMode": 2
   },
   {
     "i": 15,
@@ -707,7 +714,7 @@
     "sourceURL": "https://www.pexels.com/photo/white-cherry-blossom-tree-under-blue-sky-8259773/",
     "imgurl": "https://images.pexels.com/photos/8259773/pexels-photo-8259773.jpeg?auto=compress&cs=tinysrgb&w=3600&q=95",
     "crop": [
-      0.5,
+      0.8,
       0.5
     ],
     "anchor": 0.32,
@@ -719,7 +726,8 @@
       "#78374e",
       "#fff5e9",
       "#ffd8da"
-    ]
+    ],
+    "footerLimit": 0.57
   },
   {
     "i": 20,

@@ -44,7 +44,7 @@ previous={}
 if (out/'index.html').is_file():
     records=json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>',(out/'index.html').read_text(),re.S)[1])
     previous={c['i']:c for c in records}
-layout_version='living-light-v2'
+layout_version='living-light-compact-3'
 def reusable(c):
     old=previous.get(c['i'],{})
     return old.get('layoutVersion')==layout_version and all(old.get(k)==v for k,v in c.items()) and (out/c['file']).is_file() and (out/c['thumb']).is_file()
@@ -100,7 +100,10 @@ def lines(c,n):
 def scenery(c):
     with Image.open(photograph(c)) as f:
         photo=ImageOps.fit(ImageOps.exif_transpose(f).convert('RGB'),(1800,1800),method=res,centering=tuple(c['crop']))
-        return ImageEnhance.Color(photo).enhance(1.075)
+        photo=ImageEnhance.Color(photo).enhance(c.get('vibrance',1.075))
+        lift=c.get('lightLift',0)
+        if lift: photo=photo.point(lambda v:round(255*((v/255)**(1-lift))))
+        return photo
 def field_samples(small,rect):
     x,y,w,h=rect
     return [luminance(small.getpixel((min(95,max(0,int((x+w*dx)*96/1800))),min(95,max(0,int((y+h*dy)*96/1800)))))) for dx in (.05,.18,.34,.5,.66,.82,.95) for dy in (.22,.60,.83)]
@@ -117,7 +120,7 @@ def place(c,im,rows,n,step):
             for txt,sz,bold in runs:
                 width1=width(txt,sz,bold)
                 (highs if bold else lows).extend(field_samples(small,(x,baseline-sz*.82,width1,sz*.84)));x+=width1
-        for k in (0,2):
+        for k in ([c['inkMode']] if 'inkMode' in c else (0,2)):
             ink,acc=map(colorhex,cols[k:k+2])
             v=[contrast(luminance(ink),z) for z in lows]+[contrast(luminance(acc),z) for z in highs]
             score=min(quantile(v,.10),7.2)+.22*min(quantile(v,.50),9)-abs(mid-ref)/245
@@ -213,7 +216,7 @@ def draw(c):
     f=font(fs);span=sum(f.getlength(ch) for ch in phrase)+(len(phrase)-1)*tracking
     left=900-span/2;right_text=900+span/2;baseline=1744
     rect=(left-93,baseline-38,span+186,52)
-    color,light=labelcolor(im.resize((96,96),res),rect);im=balance(im,rect,(color,),light,4.8,.29)
+    color,light=labelcolor(im.resize((96,96),res),rect);im=balance(im,rect,(color,),light,5.3,c.get('footerLimit',.29))
     d=ImageDraw.Draw(im);x=left
     for ch in phrase:
         d.text((x,baseline),ch,font=f,fill=color,anchor='ls');x+=f.getlength(ch)+tracking
@@ -221,22 +224,29 @@ def draw(c):
         a=origin+sign*22;b=origin+sign*91
         d.polygon([(a,baseline-13.9),(a,baseline-10.9),(b,baseline-11.9)],fill=color)
     scales=[1800,1080,720,480,390]
-    tile=im.crop((720,1380,1080,1740))
+    # Sample a surrounding photo tile aligned to every final verification grid.
+    tile=im.crop((720,1320,1080,1740))
+    source=raw.crop((8,8,134,134))
+    assert zxingcpp.read_barcode(source).text==expected.text
     fit=None
-    for s in range(192,297):
-        logo=raw.resize((s,s),Image.Resampling.NEAREST)
-        for dx,dy in ((0,0),(-2,1),(1,-1),(0,2),(-1,2),(2,3),(-2,3),(1,-2)):
-            xy=((360-s)//2+dx,304-s+dy)
-            if xy[1]<0:continue
+    def detects(pic):
+        hit=zxingcpp.read_barcode(pic)
+        return hit and hit.text==expected.text
+    # A small source margin and a whole-image decoding check keep the badge unobtrusive.
+    for s in range(177,211):
+        logo=source.resize((s,s),Image.Resampling.NEAREST)
+        for dx,dy in ((0,0),(-1,0),(1,0),(0,-1),(0,1),(-1,1),(1,1),(-2,-1),(2,2),(1,-2),(-2,2),(2,-2),(0,3),(-3,0),(2,1),(-1,2),(3,2),(-3,-2)):
+            xy=((360-s)//2+dx,364-s+dy)
             sample=tile.copy();sample.paste(logo,xy)
-            if not all((hit:=zxingcpp.read_barcode(sample.resize((z,z),res))) and hit.text==expected.text for z in (78,96)):continue
-            final=im.copy();final.paste(logo,(xy[0]+720,xy[1]+1380))
+            if not detects(sample.resize((78,91),res)) or not detects(sample.resize((96,112),res)):continue
+            final=im.copy();final.paste(logo,(xy[0]+720,xy[1]+1320))
             final.save(out/c['file'],'JPEG',quality=94,subsampling=0,optimize=True)
             with Image.open(out/c['file']) as pic:
-                passed=[w for w in scales if (hit:=zxingcpp.read_barcode(pic.resize((w,w),res))) and hit.text==expected.text]
+                passed=[w for w in scales if detects(pic.resize((w,w),res))]
             if len(passed)==len(scales):fit=(s,dx,dy);break
         if fit:break
-    if fit is None: raise ValueError('QR '+c['id'])
+    if fit is None: raise ValueError('compact QR '+c['id'])
+    c['qrMargin']=round(s*5/126)
     final.resize((510,510),res).save(out/c['thumb'],quality=89,optimize=True)
     c.update(baseline=base,mode='ivory' if bright else 'ink',qrWidth=s,verifiedQR=passed,center=900,bodySize=n,license='Pexels')
     print(c['i'],c['id'],n,base,s,flush=True)
