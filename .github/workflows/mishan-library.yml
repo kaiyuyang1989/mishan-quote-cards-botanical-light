@@ -1,0 +1,65 @@
+name: Build and proof the complete Mishan library
+on:
+  push:
+    branches: ['review/sunlit-round4-20261212']
+    paths: ['.collection/**', '.github/workflows/mishan-library.yml']
+permissions:
+  contents: write
+jobs:
+  draw:
+    if: ${{ !contains(github.event.head_commit.message, '[public-check]') && !contains(github.event.head_commit.message, '[assemble-only]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 39
+    strategy:
+      fail-fast: false
+      matrix:
+        batch: [0,1,2,3,4,5,6,7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet Pillow==11.3.0 zxing-cpp==2.3.0
+      - run: python .collection/render.py ${{ matrix.batch }}
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: gallery-${{ matrix.batch }}
+          path: collection
+          retention-days: 2
+          compression-level: 0
+  assemble:
+    if: ${{ always() && !cancelled() && !contains(github.event.head_commit.message, '[public-check]') }}
+    needs: draw
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        if: ${{ !contains(github.event.head_commit.message, '[assemble-only]') }}
+        with:
+          pattern: gallery-*
+          path: collection
+          merge-multiple: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet Pillow==11.3.0 zxing-cpp==2.3.0
+      - name: Assemble complete catalogue or save progress
+        run: |
+          git config user.name "Quote card publisher"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python .collection/assemble.py
+          git add -- collection .collection
+          git diff --cached --quiet || git commit -m "Save checked card images and catalogue progress"
+          git push origin HEAD:refs/heads/review/sunlit-round4-20261212
+  live:
+    if: ${{ contains(github.event.head_commit.message, '[public-check]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python .collection/live.py
