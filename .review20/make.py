@@ -84,7 +84,8 @@ def expose(im,c,box,hi):
  def apply(pic):
   lut=[round(255*(v/255)**(.54 if inkmode else 1.55)) for v in range(256)];f=pic.point(lut*3)
   if inkmode:return Image.blend(f,ImageChops.screen(f,Image.new('RGB',pic.size,cream)),.58)
-  return ImageChops.multiply(f,Image.new('RGB',pic.size,(116,132,126)))
+  tone=(82,98,96) if c['i'] in (2,19) else (116,132,126)
+  return ImageChops.multiply(f,Image.new('RGB',pic.size,tone))
  shifted=apply(tiny)
  for alpha in range(0,256,5):
   m=mask.point(lambda q:round(q*alpha/255));t=Image.composite(shifted,tiny,m);c1=samples(t,box,ink);c2=samples(t,hi,acc)
@@ -93,6 +94,18 @@ def expose(im,c,box,hi):
  return (Image.composite(apply(im),im,m) if alpha else im),[round(c1,2),round(c2,2)]
 def readableink(im,box,day,night):
  t=im.resize((165,165),Image.Resampling.BILINEAR);return max([day,night],key=lambda k:samples(t,[box],k))
+def underlay(im,box,color):
+ # Lift or shade only a difficult patch of foliage below fine source lettering.
+ x,y,r,b=box;t=im.resize((165,165),Image.Resampling.BILINEAR)
+ cells=[(a,y,r0,b) for a,r0 in [(x+(r-x)*j/8,x+(r-x)*(j+1)/8) for j in range(8)]]
+ if samples(t,cells,color)>=5.8:return im
+ bright=lum(color)<.35;paper=(255,248,231) if bright else (31,48,46)
+ mask=Image.new('L',(300,300));ImageDraw.Draw(mask).rounded_rectangle((int(x/4)-10,int(y/4)-6,int(r/4)+10,int(b/4)+6),7,fill=255)
+ mask=mask.filter(ImageFilter.GaussianBlur(4))
+ for strength in (.20,.34,.48,.63,.76,.87):
+  m=mask.point(lambda v:round(v*strength));test=Image.composite(Image.new('RGB',t.size,paper),t,m.resize(t.size))
+  if samples(test,cells,color)>=5.8:break
+ return Image.composite(Image.new('RGB',im.size,paper),im,m.resize(im.size,Image.Resampling.BICUBIC))
 def italic(im,t,right,base,s,ink):
  f=ft(s);a,b,c,d=f.getbbox(t,anchor='ls');w=math.ceil(f.getlength(t));h=d-b+12
  m=Image.new('L',(w+58,h));ImageDraw.Draw(m).text((15,5-b),t,font=f,fill=255,anchor='ls');m=m.transform(m.size,Image.Transform.AFFINE,(1,.21,-h*.21,0,1,0),resample=Image.Resampling.BICUBIC);m=m.crop(m.getbbox());im.paste(ink,(px(right)-m.width,px(base)-m.height),m)
@@ -110,23 +123,26 @@ def draw(c):
  right=1120;base=884;aw=ft(32).getlength(auth)/1.5;bw=ft(38).getlength(book)/1.5;nw=ft(30).getlength(num)/1.5
  start=right-aw-12-bw-(14 if num else 0)-nw
  day=ink if c['mode']=='ink' else (44,63,62);night=ink if c['mode']=='ivory' else (255,251,239);si=readableink(im,(start,base-35,right,base+40),day,night)
+ stleft=min(start-45,right-ft(31).getlength(title)/1.5-12)
+ im=underlay(im,(stleft,base-42,right+4,base+47),si);d=ImageDraw.Draw(im)
  # The book and chapter remain right-aligned; foreground values follow the original photo.
  edge=(246,246,225) if lum(si)<.35 else (39,54,48)
- def text_at(coord,t,s,**kwargs):d.text(coord,t,font=ft(s),fill=si,stroke_width=1,stroke_fill=edge,**kwargs)
+ def text_at(coord,t,s,**kwargs):d.text(coord,t,font=ft(s),fill=si,**kwargs)
  d.line((px(start-45),px(base-10),px(start-13),px(base-10)),fill=si,width=2)
  text_at((px(start),px(base)),auth,32,anchor='ls');text_at((px(start+aw+12),px(base)),book,38,anchor='ls')
  if num:text_at((px(right),px(base)),num,30,anchor='rs')
  italic(im,title,right,base+43,31,si)
  footer='-扎根本性成为爱-';fi=readableink(im,(490,1129,710,1169),day,night)
- d.text((px(600),px(1164)),footer,font=ft(27),anchor='ms',fill=fi,stroke_width=1,stroke_fill=(248,244,226) if lum(fi)<.35 else (40,54,46))
+ im=underlay(im,(469,1136,731,1170),fi);d=ImageDraw.Draw(im)
+ d.text((px(600),px(1164)),footer,font=ft(29),anchor='ms',fill=fi)
  baseim=im.copy();filename=f"{c['i']:02}.jpg"
- for side,delta in [(150,0),(156,-3),(156,3),(164,0),(172,3),(176,-3),(180,0),(184,0),(190,0),(198,0),(208,0),(221,0)]:
+ for side,delta in [(n,o) for n in (100,104,108,112,116,120,124,128,132,136,140,144,150,156,168,180,190) for o in (0,2)]:
   im=baseim.copy();sw=px(side);im.paste(qr.resize((sw,sw),Image.Resampling.NEAREST),((1800-sw)//2,px(1124)-sw+delta));im.save(out/'cards'/filename,quality=94,subsampling=0,optimize=True)
-  with Image.open(out/'cards'/filename) as f:checks=[bool((h:=zxingcpp.read_barcode(f.resize((w,w),Image.Resampling.LANCZOS))) and h.text==expected.text) for w in (1080,720,480,390)]
+  with Image.open(out/'cards'/filename) as f:checks=[bool((h:=zxingcpp.read_barcode(f.resize((w,w),Image.Resampling.LANCZOS))) and h.text==expected.text) for w in (1800,1080,720)]
   if all(checks):break
  else:raise ValueError('QR '+c['id'])
  im.resize((540,540),Image.Resampling.LANCZOS).save(out/'thumbs'/filename,quality=88,optimize=True)
- c.update(file='cards/'+filename,thumb='thumbs/'+filename,bodySize=sz,verifiedQR=[1080,720,480,390],center=600,contrast=contrast)
+ c.update(file='cards/'+filename,thumb='thumbs/'+filename,bodySize=sz,verifiedQR=[1800,1080,720],qrWidth=side,center=600,contrast=contrast)
  print(f"{c['i']:02} {c['id']} · {len(mids)} centered lines · {sz} · contrast {contrast} · QR {side}",flush=True)
 for card in items:draw(card)
 gallery=Path('.sunlit-src/index.html').read_text().replace('@@CARDS@@',json.dumps(items,ensure_ascii=False).replace('</','<\\/'));(out/'index.html').write_text(gallery)
