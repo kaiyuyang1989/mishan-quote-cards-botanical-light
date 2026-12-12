@@ -269,9 +269,10 @@ for c in own:
     original=catalog[c['id']]
     assert c['quote']==original['quote'] and c['source']==original['signature'] and ''.join(c['rows'])==c['quote'].replace('\n','').replace('\r','')
     info=out/'data'/('%03d.json'%c['i'])
-    if info.is_file() and (out/c['file']).is_file() and (out/c['thumb']).is_file() and check_image(out/c['file']):continue
+    if info.is_file() and (out/c['file']).is_file() and (out/c['thumb']).is_file() and json.loads(info.read_text()).get('revision')==c.get('revision'):continue
+    c['revision']=c.get('revision')
     if 'fourth' in c:copy_fourth(c)
     else:
         choose(c);c['colors']=palette(c);draw(c)
-    keys='i id book quote source caption aliases rows accent file thumb sourceURL photographer license mode verifiedQR qrWidth qrMargin bodySize footer'.split()
+    keys='revision i id book quote source caption aliases rows accent file thumb sourceURL photographer license mode verifiedQR qrWidth qrMargin bodySize footer'.split()
     info.write_text(json.dumps({k:c[k] for k in keys},ensure_ascii=False));print('done',c['i'],flush=True)

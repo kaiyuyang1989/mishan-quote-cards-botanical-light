@@ -21,11 +21,23 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install --quiet Pillow==11.3.0 zxing-cpp==2.3.0
       - run: python .collection/render.py ${{ matrix.batch }}
+      - name: Collect only changed and new card files
+        if: ${{ always() }}
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import shutil,subprocess
+          for line in subprocess.check_output(['git','ls-files','-mo','--exclude-standard','--','collection'],text=True).splitlines():
+              p=Path(line)
+              if p.is_file():
+                  dst=Path('_changed')/p.relative_to('collection');dst.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,dst)
+          PY
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:
           name: gallery-${{ matrix.batch }}
-          path: collection
+          path: _changed
+          if-no-files-found: ignore
           retention-days: 2
           compression-level: 0
   assemble:
