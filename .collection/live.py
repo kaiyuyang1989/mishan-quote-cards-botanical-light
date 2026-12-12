@@ -21,6 +21,7 @@ data=json.loads(re.search(r'<script type="application/json" id="data">(.*?)</scr
 assert len(data)==347
 paths=[c[k] for c in data for k in ('file','thumb')]+['overview.html','zip.js']+[str(f.relative_to(root)) for f in sorted((root/'overviews').glob('*.jpg'))]
 with ThreadPoolExecutor(10) as pool:list(pool.map(equal,paths))
+assert b'href="collection/"' in get(host)
 assert get(host+'sunlit-20-round4/index.html')==Path('sunlit-20-round4/index.html').read_bytes()
 print('Verified public catalogue, %d image and overview assets, and fourth-round gallery.'%len(paths),flush=True)
 subprocess.run([sys.executable,'-m','pip','install','--quiet','selenium==4.32.0'],check=True)
